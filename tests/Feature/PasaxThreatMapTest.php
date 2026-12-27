@@ -11,6 +11,7 @@ use Illuminate\Support\ViewErrorBag;
 use Pasax\SecureMonitor\Http\Controllers\Dashboard\PasaxThreatMapController;
 use Pasax\SecureMonitor\Models\PasaxLog;
 use Pasax\SecureMonitor\Services\PasaxService;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 beforeEach(function () {
     config()->set('pasax.dashboard.driver', 'blade');
@@ -50,11 +51,11 @@ test('threat map is disabled by default and its page and feed return not found',
         ->and(fn () => $controller->index(
             Request::create('/__pasax_test_threat'),
             $security,
-        ))->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class)
+        ))->toThrow(NotFoundHttpException::class)
         ->and(fn () => $controller->feed(
             Request::create('/__pasax_test_threat/feed'),
             $security,
-        ))->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class);
+        ))->toThrow(NotFoundHttpException::class);
 
     $security->updateSettings(['threat_map_enabled' => true]);
 
