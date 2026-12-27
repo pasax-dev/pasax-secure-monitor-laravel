@@ -6,8 +6,8 @@
     "url": "https://github.com/pasax-dev/pasax-secure-monitor-laravel"
   },
   "title": {
-    "id": "Pasax v3.0.0: Perlindungan Mandiri dan Dokumentasi Baru",
-    "en": "Pasax v3.0.0: Independent Protection and New Documentation"
+    "id": "Pasax v3: Perlindungan Mandiri dan Dokumentasi Baru",
+    "en": "Pasax v3: Independent Protection and New Documentation"
   },
   "body": {
     "id": "Pasax kembali tersedia sebagai perlindungan mandiri. Pengguna dapat memasang dan menjalankan pengamanan lokal tanpa akun Cloud, serta membaca panduan terbaru di situs dokumentasi khusus.",
@@ -28,6 +28,11 @@
       "type": "new",
       "id": "Dokumentasi mandiri tersedia di https://docs.pasax.web.id.",
       "en": "Independent documentation is available at https://docs.pasax.web.id."
+    },
+    {
+      "type": "fix",
+      "id": "Pencatatan kegagalan login dasbor tetap konsisten pada seluruh versi yang didukung.",
+      "en": "Dashboard login failure tracking remains consistent across all supported versions."
     }
   ]
 }

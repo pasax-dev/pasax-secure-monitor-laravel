@@ -2,7 +2,7 @@
 
 ## Dokumentasi Resmi & Panduan Penggunaan Lengkap
 
-> **Versi Paket**: `3.0.0` | **PHP**: `^8.2 | ^8.3 | ^8.4 | ^8.5` | **Laravel**: `^10.0 | ^11.0 | ^12.0 | ^13.0` | **Lisensi**: `MIT`
+> **Versi Paket**: `3.0.1` | **PHP**: `^8.2 | ^8.3 | ^8.4 | ^8.5` | **Laravel**: `^10.0 | ^11.0 | ^12.0 | ^13.0` | **Lisensi**: `MIT`
 
 Dokumentasi mandiri: **[docs.pasax.web.id](https://docs.pasax.web.id)**. Pasax Cloud adalah integrasi opsional; WAF lokal berjalan tanpa API key.
 

@@ -262,7 +262,7 @@ class PasaxAuthController
         );
 
         if (! $userValid || ! $passResult['valid']) {
-            RateLimiter::hit($throttleKey, 60);
+            RateLimiter::increment($throttleKey, 60);
 
             if ($throttle->enabled()) {
                 $failStatus = $throttle->registerFailure($username, $ip);

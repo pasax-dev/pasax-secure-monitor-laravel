@@ -2,6 +2,12 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.1] - 2026-12-27
+
+### Fixed
+
+- Menyelaraskan pencatatan kegagalan login dasbor dengan API pembatas percobaan yang didukung Laravel 10–13, sehingga analisis statis CI lulus tanpa mengubah perilaku proteksi.
+
 ## [3.0.0] - 2026-12-27
 
 ### Changed
