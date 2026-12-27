@@ -1,0 +1,19 @@
+{
+    "date": "2026-12-28",
+    "type": "improvement",
+    "title": {
+        "id": "Tautan Packagist di dokumentasi Pasax",
+        "en": "Packagist link in Pasax documentation"
+    },
+    "body": {
+        "id": "Header dokumentasi kini menyediakan akses langsung ke halaman paket Pasax di Packagist.",
+        "en": "The documentation header now provides direct access to the Pasax package page on Packagist."
+    },
+    "items": [
+        {
+            "type": "improvement",
+            "id": "Tambahkan tautan Packagist di header dokumentasi.",
+            "en": "Add a Packagist link to the documentation header."
+        }
+    ]
+}
