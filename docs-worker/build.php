@@ -48,7 +48,7 @@ $layout = static function (string $title, string $body, string $current) use ($n
     $nav = str_replace('href="'.$escape($current).'"', 'class="active" aria-current="page" href="'.$escape($current).'"', $navigation);
     $canonical = $current !== '' ? '<link rel="canonical" href="https://laravel-secure-monitor.pasax.web.id'.$escape($current).'">' : '';
 
-    return '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="description" content="Dokumentasi Pasax Bulwark v3.0.2 untuk Laravel"><title>'.$escape($title).' · Pasax Docs</title>'.$canonical.'<link rel="stylesheet" href="/style.css"></head><body><header><a class="brand" href="/">◈ Pasax <span>Docs</span></a><span class="version">Bulwark v3.0.2</span><a href="https://github.com/pasax-dev/pasax-secure-monitor-laravel">GitHub ↗</a></header><div class="shell"><aside><label for="search">Cari bab</label><input id="search" type="search" placeholder="Ketik judul bab…" autocomplete="off"><nav id="chapters"><a href="/">Beranda</a>'.$nav.'</nav></aside><main>'.$body.'</main></div><footer>Pasax Bulwark · Open source MIT · Cloud opsional</footer><script src="/site.js" defer></script></body></html>';
+    return '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="description" content="Dokumentasi Pasax Bulwark v3.0.2 untuk Laravel"><link rel="icon" href="/favicon.ico" sizes="any"><title>'.$escape($title).' · Pasax Docs</title>'.$canonical.'<link rel="stylesheet" href="/style.css"></head><body><header><a class="brand" href="/" aria-label="Pasax Docs"><img src="/pasax-logo.png" alt="Pasax"></a><span class="version">Bulwark v3.0.2</span><a href="https://github.com/pasax-dev/pasax-secure-monitor-laravel">GitHub ↗</a></header><div class="shell"><aside><label for="search">Cari bab</label><input id="search" type="search" placeholder="Ketik judul bab…" autocomplete="off"><nav id="chapters"><a href="/">Beranda</a>'.$nav.'</nav></aside><main>'.$body.'</main></div><footer>Pasax Bulwark · Open source MIT · Cloud opsional</footer><script src="/site.js" defer></script></body></html>';
 };
 
 $rewriteLinks = static function (string $html, string $file) use ($source): string {
@@ -79,5 +79,7 @@ file_put_contents($output.'/index.html', $layout('Dokumentasi Pasax', $home, '/'
 file_put_contents($output.'/404.html', $layout('Halaman tidak ditemukan', '<section class="hero"><h1>Halaman tidak ditemukan</h1><p>Periksa alamat atau kembali ke daftar dokumentasi.</p><a class="primary" href="/">Kembali ke beranda →</a></section>', ''));
 copy(__DIR__.'/style.css', $output.'/style.css');
 copy(__DIR__.'/site.js', $output.'/site.js');
+copy(__DIR__.'/brand/pasax-logo.png', $output.'/pasax-logo.png');
+copy(__DIR__.'/brand/favicon.ico', $output.'/favicon.ico');
 
 echo count($pages)." halaman dokumentasi dibuat di {$output}\n";
