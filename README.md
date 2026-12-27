@@ -9,7 +9,9 @@
 
 **Pasax** (Bulwark) adalah paket keamanan komprehensif (_Self-Hosted WAF & Threat Engine_) berbasis **Headless REST API** untuk ekosistem Laravel. Paket ini murni PHP Composer library (Zero-NPM / standar Spatie) yang dirancang khusus untuk memproteksi aplikasi web internal dari serangan siber tingkat lanjut, injeksi payload pentest, eksploitasi webshell, dan brute force tanpa mengikat aplikasi ke template frontend tertentu.
 
-> 📚 **Portal Dokumentasi Resmi Lengkap**: Tersedia 25 bab dokumentasi mendalam di direktori [`documents/`](./documents/README.md) serta portal interaktif offline [`documents/index.html`](./documents/index.html).
+> 📚 **Dokumentasi v3.0.0**: [docs.pasax.web.id](https://docs.pasax.web.id) atau sumber Markdown di [`documents/`](./documents/README.md).
+
+**Pasax Cloud opsional.** WAF dan dashboard lokal dapat dipasang dan berjalan tanpa API key atau koneksi Cloud. Jika ingin telemetri dan fitur Cloud, isi `PASAX_CLOUD_KEY` atau gunakan `--api-key` saat instalasi. Status langganan Cloud tidak menonaktifkan WAF lokal.
 
 ---
 
@@ -60,14 +62,14 @@
 ### 1. Pasang Paket via Composer
 
 ```bash
-composer require pasax/secure-monitor
+composer require "pasax/secure-monitor:^3.0.0"
 ```
 
 > **Penting — gunakan versi rilis lengkap.** Menjalankan
 > `composer require pasax/secure-monitor` memastikan `composer.json` mencatat rilis
 > patch yang akurat. Perintah `php artisan pasax:install` dan `pasax:upgrade` secara otomatis
 > menyelaraskan constraint di `composer.json` dari constraint ringkas atau wildcard (seperti `*` atau `^1.2`)
-> ke versi rilis SemVer lengkap terbaru (`^1.2.1`). Jangan gunakan `@dev` di produksi.
+> ke versi rilis SemVer lengkap terbaru (`^3.0.0`). Jangan gunakan `@dev` di produksi.
 
 ### 2. Publikasikan Aset Otomatis (`pasax:install`)
 
@@ -76,6 +78,14 @@ Gunakan perintah satu langkah untuk mempublikasikan dan menerapkan seluruh aset 
 ```bash
 php artisan pasax:install
 ```
+
+Perintah di atas memasang WAF lokal tanpa akun Cloud. Untuk mengaktifkan integrasi Cloud saat pemasangan:
+
+```bash
+php artisan pasax:install --api-key="psk_live_..."
+```
+
+Anda juga dapat mengisi `PASAX_CLOUD_KEY` di `.env` setelah instalasi, lalu menjalankan `php artisan config:clear` dan `php artisan pasax:cloud`. Koneksi Cloud dan API key hanya diperiksa saat key diberikan ke installer.
 
 #### Aset yang Didapat Pengguna Setelah Menjalankan Perintah Ini:
 
@@ -93,6 +103,8 @@ php artisan pasax:install
 | Opsi                     | Keterangan                                                                                         |
 | :----------------------- | :------------------------------------------------------------------------------------------------- |
 | `--force`                | Menimpa seluruh berkas konfigurasi, migrasi, `nginx.conf`, `public/.htaccess`, dan halaman blokir. |
+| `--api-key=...`          | Opsional: verifikasi dan hubungkan instalasi ke Pasax Cloud.                                      |
+| `--api-url=...`          | Opsional: alamat API Pasax Cloud saat menggunakan key.                                            |
 | `--without-nginx`        | Melewatkan pembuatan berkas `nginx.conf`.                                                          |
 | `--without-apache`       | Melewatkan pembuatan berkas `apache2.conf`.                                                        |
 | `--without-htaccess`     | Melewatkan pembaruan berkas `public/.htaccess`.                                                    |

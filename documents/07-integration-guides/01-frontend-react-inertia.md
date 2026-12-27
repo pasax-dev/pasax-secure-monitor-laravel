@@ -204,7 +204,7 @@ export const AppealTicketModal: React.FC<{
 
 ## 3. Membangun Dashboard React Kustom via Headless REST API
 
-Dashboard bawaan Pasax adalah **Blade murni**. Bila aplikasi host Anda memakai React/Inertia dan membutuhkan panel monitoring dalam stack tersebut, bangun halaman kustom yang mengonsumsi **headless REST API** (`/api/security/*`) — seluruh operasi admin (logs, blocked-ips, server audit, sessions, tickets) tersedia sebagai endpoint JSON yang didokumentasikan di [REST API Reference](../../04-rest-api-reference/01-api-overview.md).
+Dashboard bawaan Pasax adalah **Blade murni**. Bila aplikasi host Anda memakai React/Inertia dan membutuhkan panel monitoring dalam stack tersebut, bangun halaman kustom yang mengonsumsi **headless REST API** (`/api/security/*`) — seluruh operasi admin (logs, blocked-ips, server audit, sessions, tickets) tersedia sebagai endpoint JSON yang didokumentasikan di [REST API Reference](../04-rest-api-reference/01-api-overview.md).
 
 Contoh kerangka fetch (admin, memakai cookie sesi Laravel):
 

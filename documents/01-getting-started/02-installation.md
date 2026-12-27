@@ -23,11 +23,11 @@ Pastikan lingkungan server Anda memenuhi spesifikasi minimum berikut:
 Jika paket sudah diterbitkan di Packagist, cantumkan versi lengkap agar `composer.json` mencatat rilis patch yang akurat:
 
 ```bash
-composer require "pasax/secure-monitor:^1.0.0"
+composer require "pasax/secure-monitor:^3.0.0"
 ```
 
 > **Tips Constraint Versi**:
-> Jika Anda menjalankan `composer require pasax/secure-monitor` tanpa versi, Composer secara bawaan menyingkatnya menjadi `^1.6`. Menjalankan `php artisan pasax:install` akan secara otomatis menyelaraskan entri di `composer.json` ke versi lengkap terbaru (`^1.6.7`).
+> Gunakan constraint rilis stabil `^3.0.0`. Installer akan menyelaraskan constraint ringkas di `composer.json` dengan versi paket terpasang.
 
 ### Menggunakan Repositori Lokal / Private Git (Monorepo atau Path)
 
@@ -61,6 +61,8 @@ Paket menyediakan perintah Artisan interaktif satu langkah untuk mempublikasikan
 php artisan pasax:install
 ```
 
+Instalasi ini berjalan tanpa API key atau koneksi Pasax Cloud. WAF lokal tetap memeriksa dan memblokir serangan sesuai konfigurasi lokal. Untuk menghubungkan Cloud secara opsional saat instalasi, jalankan `php artisan pasax:install --api-key="psk_live_..."`. Bila key diberikan, installer memverifikasi koneksi dan key sebelum melanjutkan. Setelah instalasi, Anda juga dapat mengisi `PASAX_CLOUD_KEY` di `.env`, lalu menjalankan `php artisan config:clear` dan `php artisan pasax:cloud`. Kedaluwarsa langganan Cloud tidak menonaktifkan WAF lokal.
+
 Perintah ini akan secara otomatis:
 
 1. Mempublikasikan berkas konfigurasi `config/pasax.php`.
@@ -90,6 +92,8 @@ Perintah ini akan secara otomatis:
 | Opsi                 | Fungsi                                                                                                                    |
 | :------------------- | :------------------------------------------------------------------------------------------------------------------------ |
 | `--migrate`          | Menjalankan migrasi database dan menyemai pengaturan bawaan ke `pasax_settings` secara otomatis (cocok untuk mode CI/non-interaktif). |
+| `--api-key=...`      | Opsional: verifikasi API key Pasax Cloud dan hubungkan instalasi ke Cloud. |
+| `--api-url=...`      | Opsional: URL layanan Pasax Cloud saat menggunakan key. |
 | `--force`            | Menimpa seluruh berkas konfigurasi, migrasi, `nginx.conf`, dan `public/.htaccess` dengan template bawaan paket.           |
 | `--with-dashboard` / `--with-plain` / `--with-blade` | Mempublikasikan dashboard Blade murni — jalan di semua aplikasi Laravel, tanpa dependensi frontend. |
 | `--api-only`         | Jalan pintas: API ya, Web tidak (inti + keamanan saja, tanpa halaman/dashboard).                  |

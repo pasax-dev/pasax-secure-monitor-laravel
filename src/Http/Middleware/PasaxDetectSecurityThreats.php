@@ -5,7 +5,6 @@ namespace Pasax\SecureMonitor\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Pasax\SecureMonitor\Models\PasaxLog;
-use Pasax\SecureMonitor\Services\PasaxCloudService;
 use Pasax\SecureMonitor\Services\PasaxService;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -16,16 +15,7 @@ use Throwable;
  */
 class PasaxDetectSecurityThreats
 {
-    public function __construct(
-        protected PasaxService $service,
-        protected ?PasaxCloudService $cloudService = null,
-    ) {
-        $this->cloudService =
-            $cloudService ??
-            (app()->bound(PasaxCloudService::class)
-                ? app(PasaxCloudService::class)
-                : null);
-    }
+    public function __construct(protected PasaxService $service) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -51,31 +41,6 @@ class PasaxDetectSecurityThreats
         // Threats are logged for audit purposes with 'admin_bypass'.
         if ($this->service->isAdminRequest($request)) {
             $this->service->record($request, $threats, 'admin_bypass');
-
-            return $next($request);
-        }
-
-        // Mode Pasif Grace: Jika API Key tidak ada atau masa percobaan 14 hari telah habis,
-        // semua aksi pemblokiran dinonaktifkan (tidak ada penolakan, tidak ada blokir IP).
-        // Sistem hanya mencatat counter serangan yang diobservasi secara pasif.
-        if (
-            $this->cloudService !== null &&
-            ! $this->cloudService->isProtectionActive()
-        ) {
-            $this->service->record($request, $threats, 'unprotected_passive');
-
-            $firstThreat = $threats[0] ?? [];
-            $this->cloudService->reportThreat([
-                'event_type' => 'UNPROTECTED_OBSERVED_ATTACK',
-                'ip_address' => $ip,
-                'threat_level' => $firstThreat['level'] ?? 'medium',
-                'blocked' => false,
-                'path' => $request->path(),
-                'method' => $request->method(),
-                'rule_label' => $firstThreat['label'] ?? null,
-                'evidence' => $firstThreat['evidence'] ?? null,
-                'user_agent' => $request->userAgent(),
-            ]);
 
             return $next($request);
         }

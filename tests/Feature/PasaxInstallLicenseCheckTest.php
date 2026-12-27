@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Pasax\SecureMonitor\Console\Commands\PasaxInstallCommand;
 
 $tempDir = '';
@@ -25,6 +26,28 @@ test('pasax install command defines api-key and api-url options', function () {
     expect($definition->hasOption('api-url'))->toBeTrue();
     expect($definition->hasOption('skip-cloud-verify'))->toBeTrue();
 });
+
+test(
+    'pasax install succeeds offline without a cloud api key',
+    function () {
+        config()->set('pasax.cloud.key', null);
+        Http::preventStrayRequests();
+
+        $this->artisan('pasax:install', [
+            '--without-nginx' => true,
+            '--without-apache' => true,
+            '--without-htaccess' => true,
+            '--without-views' => true,
+            '--without-user-trait' => true,
+            '--without-middleware' => true,
+            '--without-routes' => true,
+            '--without-skills' => true,
+            '--no-interaction' => true,
+        ])->assertSuccessful();
+
+        Http::assertNothingSent();
+    },
+);
 
 test(
     'pasax install fails when server cannot connect to cloud api (offline/unreachable)',

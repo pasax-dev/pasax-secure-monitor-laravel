@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-27",
+  "type": "deploy",
+  "project": {
+    "name": "Pasax Security Monitor Laravel Packagist",
+    "url": "https://github.com/pasax-dev/pasax-secure-monitor-laravel"
+  },
+  "title": {
+    "id": "Pasax v3.0.0: Perlindungan Mandiri dan Dokumentasi Baru",
+    "en": "Pasax v3.0.0: Independent Protection and New Documentation"
+  },
+  "body": {
+    "id": "Pasax kembali tersedia sebagai perlindungan mandiri. Pengguna dapat memasang dan menjalankan pengamanan lokal tanpa akun Cloud, serta membaca panduan terbaru di situs dokumentasi khusus.",
+    "en": "Pasax is available again as independent protection. Users can install and run local security without a Cloud account and read the latest guidance on a dedicated documentation site."
+  },
+  "items": [
+    {
+      "type": "improvement",
+      "id": "Pemasangan kini dapat diselesaikan tanpa kunci Cloud atau sambungan internet.",
+      "en": "Installation can now finish without a Cloud key or internet connection."
+    },
+    {
+      "type": "security",
+      "id": "Perlindungan lokal tetap menolak serangan saat layanan Cloud tidak digunakan atau masa langganannya berakhir.",
+      "en": "Local protection continues to reject attacks when Cloud is unused or its subscription expires."
+    },
+    {
+      "type": "new",
+      "id": "Dokumentasi mandiri tersedia di https://docs.pasax.web.id.",
+      "en": "Independent documentation is available at https://docs.pasax.web.id."
+    }
+  ]
+}

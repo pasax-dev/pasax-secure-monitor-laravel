@@ -18,7 +18,7 @@
   "support": {
     "issues": "https://github.com/pasax-dev/pasax-secure-monitor-laravel/issues",
     "source": "https://github.com/pasax-dev/pasax-secure-monitor-laravel",
-    "docs": "https://github.com/pasax-dev/pasax-secure-monitor-laravel#readme"
+    "docs": "https://docs.pasax.web.id"
   },
   "funding": [
     {
@@ -53,6 +53,7 @@
   },
   "require-dev": {
     "doctrine/dbal": "^3.5.1|^4.0",
+    "league/commonmark": "^2.7",
     "mockery/mockery": "^1.6",
     "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
     "pestphp/pest": "^2.0|^3.0|^4.0",
@@ -111,6 +112,7 @@
       "/CONTRIBUTING.md",
       "/DOCS",
       "/documents",
+      "/docs-worker",
       "/paparan",
       "/ring",
       "/laravel-test",

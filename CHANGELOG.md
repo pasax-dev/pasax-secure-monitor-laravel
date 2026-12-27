@@ -2,6 +2,20 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.0] - 2026-12-27
+
+### Changed
+
+- Mengembalikan model open source seperti v1.0.6: Pasax Cloud menjadi integrasi opsional; `pasax:install` dapat berjalan tanpa API key dan tanpa akses Cloud.
+- Status lisensi atau trial Cloud hanya berlaku untuk fitur Cloud. Deteksi, pencatatan, dan pemblokiran WAF lokal tetap berjalan berdasarkan konfigurasi lokal.
+- Mempertahankan perbaikan keamanan setelah v1.0.6, termasuk SQLite terisolasi, backup atomik, autentikasi owner, serta kompatibilitas CI.
+- Memindahkan dokumentasi publik ke situs mandiri berbasis Cloudflare Workers di `docs.pasax.web.id`.
+
+### Fixed
+
+- Menghapus mode pasif otomatis yang membiarkan serangan lewat saat API key tidak ada atau trial Cloud kedaluwarsa.
+- Memperbaiki prioritas key Cloud agar `PASAX_CLOUD_KEY` tetap dibaca saat alias lama `PASAX_LICENSE_KEY` ada tetapi kosong.
+
 ## [1.1.2] - 2026-11-25
 
 ### Fixed

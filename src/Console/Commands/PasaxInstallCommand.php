@@ -14,7 +14,7 @@ class PasaxInstallCommand extends Command
 {
     protected string $wizardLang = 'id';
 
-    protected const DOCS_BASE = 'https://pasax.web.id/docs/pasax-secure-monitor';
+    protected const DOCS_BASE = 'https://docs.pasax.web.id';
 
     protected function t(string $id, string $en): string
     {
@@ -23,12 +23,26 @@ class PasaxInstallCommand extends Command
 
     protected function docs(string $path = ''): string
     {
+        $pages = [
+            'getting-started/installation' => '01-getting-started/02-installation.html',
+            'getting-started/configuration' => '01-getting-started/03-configuration.html',
+            'core-architecture/threat-detection-engine' => '02-core-architecture/01-threat-detection-engine.html',
+            'api-reference/api-overview' => '04-rest-api-reference/01-api-overview.html',
+            'security-modules/stepped-login-throttling' => '03-security-modules/01-stepped-login-throttling.html',
+            'security-modules/server-security-and-webshells' => '03-security-modules/03-server-security-and-webshells.html',
+            'security-modules/access-log-streaming' => '03-security-modules/04-access-log-streaming.html',
+            'cli-automation/scheduled-tasks' => '05-cli-and-automation/02-scheduled-tasks.html',
+            'webserver-hardening/nginx-hardened-waf' => '06-webserver-hardening/01-nginx-hardened-waf.html',
+            'webserver-hardening/apache-htaccess-hardening' => '06-webserver-hardening/02-apache-htaccess-hardening.html',
+            'integration-guides/frontend-blade-livewire' => '07-integration-guides/02-frontend-blade-livewire.html',
+        ];
+
         return rtrim(self::DOCS_BASE, '/').
-            ($path !== '' ? '/'.ltrim($path, '/') : '');
+            ($path !== '' ? '/'.($pages[$path] ?? ltrim($path, '/')) : '');
     }
 
     protected $signature = 'pasax:install
-                            {--api-key= : Pasax License API Key dari Superadmin (wajib: format psk_live_...)}
+                            {--api-key= : API Key Pasax Cloud (opsional, format psk_live_...)}
                             {--api-url= : Pasax Cloud Service Base URL (default: https://service.pasax.web.id)}
                             {--skip-cloud-verify : Lewati verifikasi cloud (hanya untuk pengujian unit internal)}
                             {--force : Timpa berkas konfigurasi, migrasi, nginx, htaccess, dan halaman blokir yang sudah ada}
@@ -98,7 +112,7 @@ class PasaxInstallCommand extends Command
         );
         $this->newLine();
 
-        // 0b. Validasi Wajib: Pasax License API Key & Konektivitas Internet
+        // 0b. Pasax Cloud hanya diverifikasi bila pengguna mengisi API key.
         $apiKey = trim((string) ($this->option('api-key') ?? ''));
         $apiUrl = trim((string) ($this->option('api-url') ?? config('pasax.cloud.url', 'https://service.pasax.web.id')));
         if ($apiUrl === '') {
@@ -109,61 +123,18 @@ class PasaxInstallCommand extends Command
         /** @var array<string, mixed> $ownerData */
         $ownerData = [];
 
-        if (app()->runningUnitTests() && ! $this->option('api-key') && $apiKey === '') {
-            $skipCloudVerify = true;
+        if ($apiKey === '') {
+            $apiKey = trim((string) config('pasax.cloud.key', ''));
         }
 
-        if (! $skipCloudVerify) {
-            if ($apiKey === '') {
-                $apiKey = trim((string) env('PASAX_LICENSE_KEY', env('PASAX_CLOUD_KEY', env('PASAX_API_KEY', config('pasax.cloud.key', '')))));
-            }
+        if ($apiKey === '') {
+            $this->comment($this->t(
+                'Pasax Cloud tidak dikonfigurasi. WAF lokal tetap aktif tanpa API key atau koneksi internet.',
+                'Pasax Cloud is not configured. The local WAF remains active without an API key or internet connection.',
+            ));
+        }
 
-            if ($apiKey === '' && $interactive && ! $this->option('no-interaction')) {
-                $this->comment(
-                    $this->t(
-                        'Autentikasi Lisensi Pasax Security (Wajib):',
-                        'Pasax Security License Authentication (Required):',
-                    ),
-                );
-                $this->line(
-                    $this->t(
-                        'Dapatkan API Key resmi Anda dari Superadmin Pasax di https://pasax.web.id',
-                        'Get your official API Key from the Pasax Superadmin at https://pasax.web.id',
-                    ),
-                );
-                $apiKey = trim((string) $this->ask(
-                    $this->t(
-                        'Masukkan Pasax License API Key (psk_live_...)',
-                        'Enter Pasax License API Key (psk_live_...)',
-                    ),
-                ));
-            }
-
-            if ($apiKey === '') {
-                $this->newLine();
-                $this->error(
-                    $this->t(
-                        '[GAGAL] Pasax License API Key wajib disertakan untuk melakukan instalasi!',
-                        '[FAILED] Pasax License API Key is required to perform installation!',
-                    ),
-                );
-                $this->line(
-                    $this->t(
-                        '  Gunakan opsi: --api-key="psk_live_..." atau jalankan perintah secara interaktif.',
-                        '  Use option: --api-key="psk_live_..." or run the command interactively.',
-                    ),
-                );
-                $this->line(
-                    $this->t(
-                        '  Dapatkan kunci lisensi resmi di: https://pasax.web.id (Superadmin Control Plane).',
-                        '  Obtain your official license key at: https://pasax.web.id (Superadmin Control Plane).',
-                    ),
-                );
-                $this->newLine();
-
-                return self::FAILURE;
-            }
-
+        if ($apiKey !== '' && ! $skipCloudVerify) {
             $this->comment(
                 $this->t(
                     'Memverifikasi koneksi internet & validasi Lisensi Pasax Ecosystem...',

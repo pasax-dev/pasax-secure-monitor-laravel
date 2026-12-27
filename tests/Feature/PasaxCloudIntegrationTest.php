@@ -36,7 +36,31 @@ test('cloud service validates isConfigured based on key format', function () {
 
     config()->set('pasax.cloud.key', null);
     $emptyCloud = new PasaxCloudService;
-    expect($emptyCloud->isConfigured())->toBeFalse();
+    expect($emptyCloud->isConfigured())->toBeFalse()
+        ->and($emptyCloud->isProtectionActive())->toBeFalse();
+});
+
+test('cloud key works when legacy license key variable is empty', function () {
+    $previousCloud = $_ENV['PASAX_CLOUD_KEY'] ?? null;
+    $previousLicense = $_ENV['PASAX_LICENSE_KEY'] ?? null;
+    $_ENV['PASAX_CLOUD_KEY'] = 'psk_live_optional_cloud_key_123';
+    $_ENV['PASAX_LICENSE_KEY'] = '';
+
+    try {
+        $configuration = require dirname(__DIR__, 2).'/config/pasax.php';
+        expect($configuration['cloud']['key'])->toBe('psk_live_optional_cloud_key_123');
+    } finally {
+        if ($previousCloud === null) {
+            unset($_ENV['PASAX_CLOUD_KEY']);
+        } else {
+            $_ENV['PASAX_CLOUD_KEY'] = $previousCloud;
+        }
+        if ($previousLicense === null) {
+            unset($_ENV['PASAX_LICENSE_KEY']);
+        } else {
+            $_ENV['PASAX_LICENSE_KEY'] = $previousLicense;
+        }
+    }
 });
 
 test('cloud service can send heartbeat and report threat event', function () {
@@ -123,7 +147,7 @@ test(
 );
 
 test(
-    'verifyLicense disables protection and activates passive mode when trial is expired',
+    'verifyLicense disables cloud access when trial is expired',
     function () {
         Http::fake([
             'https://mock-cloud.pasax.test/api/licenses/verify' => Http::response(
@@ -159,8 +183,8 @@ test(
     },
 );
 
-test('middleware allows attack through without 403 when trial is expired (passive mode)', function () {
-    config()->set('pasax.instant_block.enabled', true);
+test('local waf rejects an attack when cloud trial is expired', function () {
+    config()->set('pasax.block_suspicious_requests', true);
 
     Http::fake([
         'https://mock-cloud.pasax.test/api/licenses/verify' => Http::response([
@@ -175,11 +199,23 @@ test('middleware allows attack through without 403 when trial is expired (passiv
     $response = $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.77'])
         ->get('/?test=%27+OR+1%3D1--');
 
-    $response->assertOk();
+    $response->assertForbidden();
 
     expect(BlockedIp::query()->where('ip_address', '198.51.100.77')->exists())->toBeFalse();
 
     $log = SecurityLog::query()->where('ip_address', '198.51.100.77')->first();
     expect($log)->not->toBeNull()
-        ->and($log->action_taken)->toBe('unprotected_passive');
+        ->and($log->action_taken)->toBe('rejected');
+});
+
+test('local waf rejects an attack without a cloud api key', function () {
+    config()->set('pasax.cloud.key', null);
+    config()->set('pasax.block_suspicious_requests', true);
+    Http::preventStrayRequests();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.78'])
+        ->get('/?test=%27+OR+1%3D1--')
+        ->assertForbidden();
+
+    Http::assertNothingSent();
 });

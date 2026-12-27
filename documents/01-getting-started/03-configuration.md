@@ -2,6 +2,8 @@
 
 Seluruh perilaku **`pasax/secure-monitor`** dikontrol melalui berkas konfigurasi `config/pasax.php`. Konfigurasi ini dirancang agar dapat disesuaikan tanpa perlu mengubah kode sumber paket, cukup melalui berkas `.env`.
 
+**Integrasi Cloud opsional:** biarkan `PASAX_LICENSE_KEY` dan `PASAX_CLOUD_KEY` kosong untuk mode lokal. WAF tetap aktif sesuai `PASAX_MONITOR_ENABLED` dan pengaturan blokir lokal. Untuk menghubungkan Cloud, isi `PASAX_CLOUD_KEY=psk_live_...` lalu jalankan `php artisan config:clear` dan `php artisan pasax:cloud`. `PASAX_CLOUD_ENABLED=false` mematikan integrasi Cloud tanpa mengubah WAF lokal. Status lisensi Cloud tidak menentukan apakah request diblokir oleh WAF lokal.
+
 ---
 
 ## 1. Variabel Inti Lingkungan (`.env`) & Pengaturan Database

@@ -58,7 +58,7 @@ class PasaxCloudService
     }
 
     /**
-     * Verifikasi status lisensi, masa aktif trial, dan status perlindungan ke Pasax Cloud API.
+     * Verifikasi hak akses fitur Cloud. Status ini tidak mengatur WAF lokal.
      */
     public function verifyLicense(bool $forceFresh = false): array
     {
@@ -70,7 +70,7 @@ class PasaxCloudService
                 'is_trial' => false,
                 'trial_expired' => false,
                 'threat_count_only' => true,
-                'message' => 'PASAX_CLOUD_KEY belum dikonfigurasi atau tidak valid. Perlindungan dinonaktifkan.',
+                'message' => 'PASAX_CLOUD_KEY belum dikonfigurasi atau tidak valid. Integrasi Cloud tidak aktif; WAF lokal tetap berjalan.',
             ];
         }
 
@@ -124,16 +124,10 @@ class PasaxCloudService
     }
 
     /**
-     * Periksa apakah perlindungan aktif (lisensi valid dan belum kedaluwarsa).
+     * Periksa hak akses fitur Cloud; WAF lokal tidak bergantung pada hasil ini.
      */
     public function isProtectionActive(): bool
     {
-        // Izinkan rangkaian pengujian unit internal Laravel (Pest/PHPUnit) berjalan normal
-        // jika pengujian tersebut tidak mengonfigurasi API key cloud secara khusus.
-        if (app()->runningUnitTests() && ! $this->isConfigured()) {
-            return true;
-        }
-
         if (! $this->isConfigured()) {
             return false;
         }

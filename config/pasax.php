@@ -1,5 +1,7 @@
 <?php
 
+$cloudKey = env('PASAX_CLOUD_KEY') ?: env('PASAX_LICENSE_KEY') ?: env('PASAX_API_KEY');
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -1149,9 +1151,9 @@ return [
     */
     'cloud' => [
         'enabled' => (bool) env('PASAX_CLOUD_ENABLED', true),
-        'license_key' => env('PASAX_LICENSE_KEY', env('PASAX_CLOUD_KEY', env('PASAX_API_KEY'))),
-        'key' => env('PASAX_LICENSE_KEY', env('PASAX_CLOUD_KEY', env('PASAX_API_KEY'))),
-        'api_key' => env('PASAX_LICENSE_KEY', env('PASAX_CLOUD_KEY', env('PASAX_API_KEY'))),
+        'license_key' => $cloudKey,
+        'key' => $cloudKey,
+        'api_key' => $cloudKey,
         'url' => rtrim(env('PASAX_API_URL', env('PASAX_CLOUD_URL', 'https://service.pasax.web.id')), '/'),
         'api_url' => rtrim(env('PASAX_API_URL', env('PASAX_CLOUD_URL', 'https://service.pasax.web.id')), '/'),
         'timeout' => (float) env('PASAX_CLOUD_TIMEOUT', 3.0),
