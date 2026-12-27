@@ -36,8 +36,8 @@
     },
     {
       "type": "fix",
-      "id": "Tautan pada banner keamanan kini membuka dokumentasi Pasax yang benar.",
-      "en": "The security banner now opens the correct Pasax documentation site."
+      "id": "Banner menawarkan perlindungan khusus Laravel gratis dan membuka dokumentasi paket yang benar.",
+      "en": "The banner now offers free Laravel-specific protection and opens the correct package documentation."
     }
   ]
 }

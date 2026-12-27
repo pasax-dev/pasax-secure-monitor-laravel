@@ -2,6 +2,12 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.4] - 2026-12-27
+
+### Fixed
+
+- Mengarahkan tautan dan label keamanan Laravel gratis pada banner ke situs dokumentasi paket yang benar, `https://laravel-secure-monitor.pasax.web.id/`.
+
 ## [3.0.3] - 2026-12-27
 
 ### Fixed
