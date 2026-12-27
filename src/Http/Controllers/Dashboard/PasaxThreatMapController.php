@@ -31,6 +31,8 @@ class PasaxThreatMapController extends Controller
 
     public function index(Request $request, PasaxService $security): View
     {
+        abort_unless($security->isThreatMapEnabled(), 404);
+
         $window = $this->windowHours();
         $start = now()->subHours($window);
 
@@ -134,6 +136,8 @@ class PasaxThreatMapController extends Controller
 
     public function feed(Request $request, PasaxService $security): JsonResponse
     {
+        abort_unless($security->isThreatMapEnabled(), 404);
+
         $after = (int) $request->query('after', 0);
 
         $query = PasaxLog::query()->orderByDesc('id');

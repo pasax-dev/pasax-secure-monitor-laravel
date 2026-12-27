@@ -84,6 +84,7 @@ test('admin can update settings to switch between device and ip scope', function
 
     // 1. Update to IP scope
     $response = $this->actingAs($admin)->postJson('/api/pasax/settings', [
+        'threat_map_enabled' => true,
         'auto_block_scope' => 'ip',
         'instant_block_scope' => 'ip',
         'auto_block_threshold' => 5,
@@ -93,6 +94,7 @@ test('admin can update settings to switch between device and ip scope', function
     $response->assertJson([
         'success' => true,
         'settings' => [
+            'threat_map_enabled' => true,
             'auto_block_scope' => 'ip',
             'instant_block_scope' => 'ip',
             'auto_block_threshold' => 5,
@@ -100,11 +102,13 @@ test('admin can update settings to switch between device and ip scope', function
     ]);
 
     expect($service->getSetting('auto_block.scope'))->toBe('ip');
+    expect($service->isThreatMapEnabled())->toBeTrue();
     expect($service->getSetting('instant_block.scope'))->toBe('ip');
     expect($service->getSetting('auto_block.threshold'))->toBe(5);
 
     // 2. Switch back to device scope
     $response2 = $this->actingAs($admin)->postJson('/api/pasax/settings', [
+        'threat_map_enabled' => false,
         'auto_block_scope' => 'device',
         'instant_block_scope' => 'device',
         'auto_block_threshold' => 3,
@@ -114,6 +118,7 @@ test('admin can update settings to switch between device and ip scope', function
     $response2->assertJson([
         'success' => true,
         'settings' => [
+            'threat_map_enabled' => false,
             'auto_block_scope' => 'device',
             'instant_block_scope' => 'device',
             'auto_block_threshold' => 3,
@@ -121,6 +126,7 @@ test('admin can update settings to switch between device and ip scope', function
     ]);
 
     expect($service->getSetting('auto_block.scope'))->toBe('device');
+    expect($service->isThreatMapEnabled())->toBeFalse();
     expect($service->getSetting('instant_block.scope'))->toBe('device');
 });
 

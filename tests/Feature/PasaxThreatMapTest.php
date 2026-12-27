@@ -30,12 +30,35 @@ beforeEach(function () {
     Route::get('/__pasax_test_threat/feed', fn () => 'ok')->name('pasax.dashboard.threat-map.feed');
 
     Route::getRoutes()->refreshNameLookups();
+    app(PasaxService::class)->setSetting('dashboard.threat_map.enabled', true);
 
     $this->target = resource_path('views/pages/pasax');
 });
 
 afterEach(function () {
     File::deleteDirectory($this->target);
+});
+
+test('threat map is disabled by default and its page and feed return not found', function () {
+    config()->set('pasax.dashboard.threat_map.enabled', false);
+    $security = app(PasaxService::class);
+    $security->setSetting('dashboard.threat_map.enabled', false);
+    $controller = app(PasaxThreatMapController::class);
+
+    expect($security->defaultSettings()['dashboard.threat_map.enabled'])->toBeFalse()
+        ->and($security->isThreatMapEnabled())->toBeFalse()
+        ->and(fn () => $controller->index(
+            Request::create('/__pasax_test_threat'),
+            $security,
+        ))->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class)
+        ->and(fn () => $controller->feed(
+            Request::create('/__pasax_test_threat/feed'),
+            $security,
+        ))->toThrow(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class);
+
+    $security->updateSettings(['threat_map_enabled' => true]);
+
+    expect($security->isThreatMapEnabled())->toBeTrue();
 });
 
 test('threat map feed returns recent attack logs with resolved locations', function () {

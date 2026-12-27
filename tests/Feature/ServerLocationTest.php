@@ -34,6 +34,7 @@ beforeEach(function () {
 
     config()->set('pasax.dashboard.enabled', true);
     config()->set('pasax.dashboard.driver', 'blade');
+    app(PasaxService::class)->setSetting('dashboard.threat_map.enabled', true);
 
     if (! Route::has('pasax.dashboard.server.location')) {
         require __DIR__.'/../../routes/pasax-web-blade.php';

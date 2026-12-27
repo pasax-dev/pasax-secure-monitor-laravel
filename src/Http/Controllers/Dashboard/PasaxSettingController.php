@@ -41,6 +41,7 @@ class PasaxSettingController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'threat_map_enabled' => ['nullable', 'boolean'],
             'auto_block_scope' => ['nullable', 'string', 'in:device,ip,auto'],
             'instant_block_scope' => ['nullable', 'string', 'in:device,ip'],
             'auto_block_enabled' => ['nullable', 'boolean'],

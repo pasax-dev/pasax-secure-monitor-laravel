@@ -6,12 +6,12 @@
     "url": "https://github.com/pasax-dev/pasax-secure-monitor-laravel"
   },
   "title": {
-    "id": "Pasax v3: Perlindungan Mandiri dan Dokumentasi Baru",
-    "en": "Pasax v3: Independent Protection and New Documentation"
+    "id": "Pasax v3: Perlindungan Mandiri dan Dasbor yang Dapat Disesuaikan",
+    "en": "Pasax v3: Independent Protection and a Configurable Dashboard"
   },
   "body": {
-    "id": "Pasax kembali tersedia sebagai perlindungan mandiri. Pengguna dapat memasang dan menjalankan pengamanan lokal tanpa akun Cloud, serta membaca panduan terbaru di situs dokumentasi khusus.",
-    "en": "Pasax is available again as independent protection. Users can install and run local security without a Cloud account and read the latest guidance on a dedicated documentation site."
+    "id": "Pasax kembali tersedia sebagai perlindungan mandiri. Dasbor menyediakan pilihan untuk menampilkan peta ancaman, sementara daftar aktivitas kini menempatkan data terbaru di atas.",
+    "en": "Pasax is available again as independent protection. The dashboard lets users choose whether to show the threat map, and activity lists now put the newest entries first."
   },
   "items": [
     {
@@ -43,6 +43,11 @@
       "type": "improvement",
       "id": "Log keamanan, daftar blokir, dan daftar izin kini menampilkan data terbaru di bagian atas.",
       "en": "Security logs, blocked IPs, and allowed IPs now show the newest entries first."
+    },
+    {
+      "type": "improvement",
+      "id": "Threat Map nonaktif secara bawaan dan dapat diaktifkan dari Pengaturan; menu, halaman, dan feed mengikuti pilihan tersebut.",
+      "en": "Threat Map is off by default and can be enabled in Settings; its menu, page, and feed follow that choice."
     }
   ]
 }

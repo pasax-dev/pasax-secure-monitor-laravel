@@ -43,6 +43,8 @@ PASAX_DASHBOARD_SECRET=
 PASAX_DASHBOARD_TOKEN_LENGTH=16
 PASAX_DASHBOARD_SINGLE_USE=true
 PASAX_DASHBOARD_GRACE_SECONDS=120
+# Peta ancaman opsional; default nonaktif. Bisa diaktifkan dari /pasax/settings.
+PASAX_DASHBOARD_THREAT_MAP_ENABLED=false
 # URL tombol "Kembali ke Dashboard Utama" pada header & sidebar Pasax (bawaan: /)
 PASAX_DASHBOARD_BACK_URL=/
 
@@ -70,6 +72,7 @@ Saat migrasi dijalankan (atau saat `pasax:install --migrate` / `pasax:upgrade`),
 | `login_throttle.max_minutes`       | `30`                                         | Batas maksimum penalti penguncian berjenjang (menit).                                                       |
 | `logs.retention_days`              | `90`                                         | Masa simpan riwayat log audit (hari) sebelum dibersihkan otomatis.                                          |
 | `dashboard.back_url`               | `/`                                          | URL tujuan tombol "Kembali ke Dashboard Utama" pada header dan navigasi sidebar. Dapat diatur via `/pasax/settings` (misal `/admin`, `/app`, dll). |
+| `dashboard.threat_map.enabled`     | `false`                                      | Peta ancaman opsional. Aktifkan dari `/pasax/settings` untuk menampilkan menu dan membuka halaman Threat Map. |
 
 > 💡 **Prioritas Konfigurasi**: Nilai yang tersimpan pada tabel `pasax_settings` diutamakan di atas nilai `.env`. Kunci `.env` lama tetap berlaku sebagai fallback senyap apabila entri pada database belum tersimpan.
 

@@ -1018,6 +1018,7 @@ return [
         // Peta ancaman (Threat Map): titik server yang dipantau + jendela
         // data serangan yang digambar.
         'threat_map' => [
+            'enabled' => (bool) env('PASAX_DASHBOARD_THREAT_MAP_ENABLED', false),
             'auto_detect_target' => (bool) env(
                 'PASAX_DASHBOARD_AUTO_DETECT_TARGET',
                 true,

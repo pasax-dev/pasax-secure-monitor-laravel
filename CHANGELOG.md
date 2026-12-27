@@ -2,6 +2,12 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.6] - 2026-12-27
+
+### Changed
+
+- Menjadikan Threat Map fitur opsional yang nonaktif secara bawaan. Pengguna dapat menyalakan atau menyembunyikannya dari Pengaturan; menu sidebar serta halaman dan feed peta mengikuti status tersebut.
+
 ## [3.0.5] - 2026-12-27
 
 ### Changed

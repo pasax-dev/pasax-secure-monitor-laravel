@@ -153,7 +153,7 @@ test('dashboard settings page renders per-level thresholds and simulation summar
         );
     }
 
-    foreach (['overview', 'logs', 'blocked-ips', 'server', 'sessions', 'tickets', 'settings'] as $page) {
+    foreach (['overview', 'logs', 'blocked-ips', 'server', 'sessions', 'tickets', 'settings', 'threat-map'] as $page) {
         Route::get('/__pasax_test_'.$page, fn () => 'ok')->name('pasax.dashboard.'.$page);
     }
     Route::post('/__pasax_test_settings', fn () => 'ok')->name('pasax.dashboard.settings.update');
@@ -162,6 +162,7 @@ test('dashboard settings page renders per-level thresholds and simulation summar
 
     try {
         app(PasaxService::class)->updateSettings([
+            'threat_map_enabled' => false,
             'auto_block_scope' => 'auto',
             'auto_block_level_thresholds' => ['critical' => 1, 'high' => 2, 'medium' => 3, 'low' => 5],
             'auto_block_combined_threshold' => 3,
@@ -175,11 +176,21 @@ test('dashboard settings page renders per-level thresholds and simulation summar
         $html = $response->render();
 
         expect($html)->toContain('auto_block_level_thresholds')
+            ->and($html)->toContain('id="threat_map_switch"')
+            ->and($html)->not->toContain(route('pasax.dashboard.threat-map'))
             ->and($html)->toContain('value="auto"')
             ->and($html)->toContain('pasax-sim-chips')
             ->and($html)->toContain('data-sec-sim-level="critical"')
             ->and($html)->toContain('auto_block_duration_select')
             ->and($html)->toContain('login_lockout_enabled');
+
+        app(PasaxService::class)->updateSettings(['threat_map_enabled' => true]);
+        $enabledHtml = app(SettingController::class)->index(
+            app(PasaxVersionCheckService::class)
+        )->render();
+
+        expect($enabledHtml)->toContain(route('pasax.dashboard.threat-map'))
+            ->and($enabledHtml)->toContain('Threat Map Aktif');
     } finally {
         File::deleteDirectory($target);
     }

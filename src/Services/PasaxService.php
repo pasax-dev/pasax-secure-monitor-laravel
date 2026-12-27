@@ -33,7 +33,7 @@ class PasaxService
     /**
      * Versi paket Pasax (Bulwark).
      */
-    public const VERSION = '3.0.5';
+    public const VERSION = '3.0.6';
 
     /**
      * Rentang waktu yang didukung grafik tren serangan.
@@ -204,7 +204,19 @@ class PasaxService
             'login_lockout_decay_minutes' => (int) $this->getSetting('login_lockout.decay_minutes', config('pasax.login_lockout.decay_minutes', 360)),
             'log_retention_days' => (int) $this->getSetting('log_retention_days', config('pasax.retention_days', 90)),
             'back_url' => (string) $this->getSetting('dashboard.back_url', config('pasax.dashboard.back_url', '/')),
+            'threat_map_enabled' => $this->isThreatMapEnabled(),
         ];
+    }
+
+    /**
+     * Determine whether the optional Threat Map page is enabled.
+     */
+    public function isThreatMapEnabled(): bool
+    {
+        return (bool) $this->getSetting(
+            'dashboard.threat_map.enabled',
+            config('pasax.dashboard.threat_map.enabled', false),
+        );
     }
 
     /**
@@ -256,6 +268,7 @@ class PasaxService
 
             'log_retention_days' => (int) config('pasax.retention_days', 90),
             'dashboard.back_url' => (string) config('pasax.dashboard.back_url', '/'),
+            'dashboard.threat_map.enabled' => (bool) config('pasax.dashboard.threat_map.enabled', false),
         ];
     }
 
@@ -330,6 +343,10 @@ class PasaxService
      */
     public function updateSettings(array $values): array
     {
+        if (isset($values['threat_map_enabled'])) {
+            $this->setSetting('dashboard.threat_map.enabled', (bool) $values['threat_map_enabled']);
+        }
+
         if (isset($values['auto_block_scope']) && in_array($values['auto_block_scope'], ['device', 'ip', 'auto'], true)) {
             $this->setSetting('auto_block.scope', (string) $values['auto_block_scope']);
         }

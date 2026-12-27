@@ -16,6 +16,7 @@
         \Carbon\Carbon::setLocale($currentLocale);
     }
     $pasaxTimezone = \Pasax\SecureMonitor\Support\DashboardView::timezone();
+    $threatMapEnabled = app(\Pasax\SecureMonitor\Services\PasaxService::class)->isThreatMapEnabled();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $currentLocale }}">
@@ -1936,7 +1937,7 @@
                                 <span>{{ __('Security Logs') }}</span>
                             </a>
                         </li>
-                        @if (\Route::has('pasax.dashboard.threat-map'))
+                        @if ($threatMapEnabled && \Route::has('pasax.dashboard.threat-map'))
                         <li>
                             <a href="{{ route('pasax.dashboard.threat-map') }}"
                                 class="sec-nav-item {{ request()->routeIs('pasax.dashboard.threat-map*') ? 'active' : '' }}">

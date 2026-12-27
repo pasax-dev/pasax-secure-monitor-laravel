@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
+use Pasax\SecureMonitor\Services\PasaxService;
 
 function publishPasaxViewsForCompat(): string
 {
@@ -42,6 +43,7 @@ function loadRealRotatingRoutes(): void
 beforeEach(function () {
     publishPasaxViewsForCompat();
     loadRealRotatingRoutes();
+    app(PasaxService::class)->setSetting('dashboard.threat_map.enabled', true);
 
     $this->actingAs($this->createAdminUser());
 });

@@ -9,7 +9,7 @@
 
 **Pasax** (Bulwark) adalah paket keamanan komprehensif (_Self-Hosted WAF & Threat Engine_) berbasis **Headless REST API** untuk ekosistem Laravel. Paket ini murni PHP Composer library (Zero-NPM / standar Spatie) yang dirancang khusus untuk memproteksi aplikasi web internal dari serangan siber tingkat lanjut, injeksi payload pentest, eksploitasi webshell, dan brute force tanpa mengikat aplikasi ke template frontend tertentu.
 
-> 📚 **Dokumentasi v3.0.2**: [laravel-secure-monitor.pasax.web.id](https://laravel-secure-monitor.pasax.web.id) atau sumber Markdown di [`documents/`](./documents/README.md).
+> 📚 **Dokumentasi v3.0.6**: [laravel-secure-monitor.pasax.web.id](https://laravel-secure-monitor.pasax.web.id) atau sumber Markdown di [`documents/`](./documents/README.md).
 
 **Pasax Cloud opsional.** WAF dan dashboard lokal dapat dipasang dan berjalan tanpa API key atau koneksi Cloud. Jika ingin telemetri dan fitur Cloud, isi `PASAX_CLOUD_KEY` atau gunakan `--api-key` saat instalasi. Status langganan Cloud tidak menonaktifkan WAF lokal.
 
