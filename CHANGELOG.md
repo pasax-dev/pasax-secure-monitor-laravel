@@ -2,6 +2,12 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.3] - 2026-12-27
+
+### Fixed
+
+- Memperbarui tautan dan label dokumentasi pada banner Pasax agar mengarah ke `https://docs.pasax.web.id/`.
+
 ## [3.0.2] - 2026-12-27
 
 ### Changed

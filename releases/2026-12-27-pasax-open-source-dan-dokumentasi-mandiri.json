@@ -33,6 +33,11 @@
       "type": "fix",
       "id": "Pencatatan kegagalan login dasbor tetap konsisten pada seluruh versi yang didukung.",
       "en": "Dashboard login failure tracking remains consistent across all supported versions."
+    },
+    {
+      "type": "fix",
+      "id": "Tautan pada banner keamanan kini membuka dokumentasi Pasax yang benar.",
+      "en": "The security banner now opens the correct Pasax documentation site."
     }
   ]
 }
