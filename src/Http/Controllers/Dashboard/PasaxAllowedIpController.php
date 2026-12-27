@@ -15,7 +15,9 @@ class PasaxAllowedIpController extends Controller
 
     public function index(Request $request): View
     {
-        $query = PasaxAllowedIp::query()->latest('id');
+        $query = PasaxAllowedIp::query()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
 
         $search = (string) $request->query('search', '');
         $status = (string) $request->query('status', '');

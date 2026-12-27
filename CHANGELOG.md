@@ -2,6 +2,12 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.5] - 2026-12-27
+
+### Changed
+
+- Mengurutkan tabel log keamanan, IP terblokir, dan IP yang diizinkan berdasarkan waktu terbaru pada halaman dasbor dan API, dengan ID sebagai pemecah urutan.
+
 ## [3.0.4] - 2026-12-27
 
 ### Fixed

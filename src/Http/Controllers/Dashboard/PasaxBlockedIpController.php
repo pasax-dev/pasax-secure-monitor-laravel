@@ -25,7 +25,9 @@ class PasaxBlockedIpController extends Controller
 
     public function index(Request $request): View
     {
-        $query = PasaxBlockedIp::query()->latest('id');
+        $query = PasaxBlockedIp::query()
+            ->orderByRaw('COALESCE(blocked_at, created_at) DESC')
+            ->orderByDesc('id');
 
         $search = (string) $request->query('search', '');
         $status = (string) $request->query('status', '');

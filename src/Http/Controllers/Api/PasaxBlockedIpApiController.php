@@ -17,7 +17,9 @@ class PasaxBlockedIpApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = PasaxBlockedIp::query()->latest('id');
+        $query = PasaxBlockedIp::query()
+            ->orderByRaw('COALESCE(blocked_at, created_at) DESC')
+            ->orderByDesc('id');
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {

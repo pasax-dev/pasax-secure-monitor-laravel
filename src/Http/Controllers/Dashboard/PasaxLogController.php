@@ -23,7 +23,9 @@ class PasaxLogController extends Controller
         Request $request,
         ?PasaxService $security = null,
     ): View {
-        $query = PasaxLog::query()->latest('id');
+        $query = PasaxLog::query()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
 
         $search = (string) $request->query('search', '');
         $level = (string) $request->query('level', '');

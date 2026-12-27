@@ -38,6 +38,11 @@
       "type": "fix",
       "id": "Banner menawarkan perlindungan khusus Laravel gratis dan membuka dokumentasi paket yang benar.",
       "en": "The banner now offers free Laravel-specific protection and opens the correct package documentation."
+    },
+    {
+      "type": "improvement",
+      "id": "Log keamanan, daftar blokir, dan daftar izin kini menampilkan data terbaru di bagian atas.",
+      "en": "Security logs, blocked IPs, and allowed IPs now show the newest entries first."
     }
   ]
 }

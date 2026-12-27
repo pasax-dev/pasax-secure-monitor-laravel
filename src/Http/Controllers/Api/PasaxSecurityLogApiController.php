@@ -16,7 +16,9 @@ class PasaxSecurityLogApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = PasaxLog::query()->latest('id');
+        $query = PasaxLog::query()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
 
         if ($level = $request->input('level')) {
             $query->where('threat_level', $level);
