@@ -15,9 +15,7 @@ class PasaxAllowedIpController extends Controller
 
     public function index(Request $request): View
     {
-        $query = PasaxAllowedIp::query()
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
+        $query = PasaxAllowedIp::query();
 
         $search = (string) $request->query('search', '');
         $status = (string) $request->query('status', '');
@@ -58,6 +56,8 @@ class PasaxAllowedIpController extends Controller
             } catch (\Throwable) {
             }
         }
+
+        $query->orderByDesc('created_at')->orderByDesc('id');
 
         return $this->dashboardResponse(
             'pages.pasax.allowed-ips',

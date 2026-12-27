@@ -16,9 +16,7 @@ class PasaxAllowedIpApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = PasaxAllowedIp::query()
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
+        $query = PasaxAllowedIp::query();
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -43,6 +41,7 @@ class PasaxAllowedIpApiController extends Controller
         }
 
         $perPage = min(100, max(10, (int) $request->input('per_page', 25)));
+        $query->orderByDesc('created_at')->orderByDesc('id');
         $allowedIps = $query->paginate($perPage);
 
         return response()->json([

@@ -17,9 +17,7 @@ class PasaxBlockedIpApiController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = PasaxBlockedIp::query()
-            ->orderByRaw('COALESCE(blocked_at, created_at) DESC')
-            ->orderByDesc('id');
+        $query = PasaxBlockedIp::query();
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -45,6 +43,7 @@ class PasaxBlockedIpApiController extends Controller
         }
 
         $perPage = min(100, max(10, (int) $request->input('per_page', 25)));
+        $query->orderByRaw('COALESCE(blocked_at, created_at) DESC')->orderByDesc('id');
         $blockedIps = $query->paginate($perPage);
 
         return response()->json([
