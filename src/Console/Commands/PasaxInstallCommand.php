@@ -14,7 +14,7 @@ class PasaxInstallCommand extends Command
 {
     protected string $wizardLang = 'id';
 
-    protected const DOCS_BASE = 'https://docs.pasax.web.id';
+    protected const DOCS_BASE = 'https://laravel-secure-monitor.pasax.web.id';
 
     protected function t(string $id, string $en): string
     {

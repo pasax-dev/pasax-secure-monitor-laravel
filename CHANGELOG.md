@@ -2,6 +2,12 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.2] - 2026-12-27
+
+### Changed
+
+- Mengganti domain utama dokumentasi publik menjadi `laravel-secure-monitor.pasax.web.id` pada paket, panduan, dan Worker. Domain lama tetap tersedia sebagai alias untuk tautan rilis sebelumnya.
+
 ## [3.0.1] - 2026-12-27
 
 ### Fixed

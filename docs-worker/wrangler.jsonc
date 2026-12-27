@@ -3,6 +3,7 @@
   "compatibility_date": "2026-12-27",
   "workers_dev": true,
   "routes": [
+    { "pattern": "laravel-secure-monitor.pasax.web.id", "custom_domain": true },
     { "pattern": "docs.pasax.web.id", "custom_domain": true }
   ],
   "assets": {

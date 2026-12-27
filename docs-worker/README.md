@@ -9,4 +9,4 @@ cd docs-worker
 wrangler deploy
 ```
 
-Run the build again after changing Markdown. Cloudflare Workers Static Assets serves `dist/` at `docs.pasax.web.id`; the custom domain is configured in `wrangler.jsonc`. The package itself has no Node.js runtime dependency.
+Run the build again after changing Markdown. Cloudflare Workers Static Assets serves `dist/` at `laravel-secure-monitor.pasax.web.id`. The previous `docs.pasax.web.id` domain remains an alias for existing links. Both custom domains are configured in `wrangler.jsonc`. The package itself has no Node.js runtime dependency.
