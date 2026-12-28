@@ -229,7 +229,7 @@ class PasaxUpgradeCommand extends Command
         $this->migrateLegacyEnvAndConfig();
         $hasWebRoutes = File::exists(base_path('routes/pasax.php'));
         $hasApiRoutes = File::exists(base_path('routes/pasax-api.php')) || File::exists(base_path('routes/pasax-service.php'));
-        $syncRoutes = (bool) $this->option('sync-routes') || $force;
+        $syncRoutes = (bool) $this->option('sync-routes');
 
         if ($hasWebRoutes || $hasApiRoutes || $syncRoutes) {
             if ($hasWebRoutes || $hasApiRoutes) {
@@ -267,7 +267,7 @@ class PasaxUpgradeCommand extends Command
         // 4. Synchronize dashboard views
         $this->comment('4/6. Menyinkronkan tampilan dashboard monitoring...');
         $hasBladeViews = File::isDirectory(resource_path('views/pages/pasax'));
-        $syncViews = (bool) $this->option('sync-views') || $force;
+        $syncViews = (bool) $this->option('sync-views');
 
         if ($hasBladeViews || $syncViews) {
             if ($hasBladeViews) {
@@ -315,7 +315,7 @@ class PasaxUpgradeCommand extends Command
         }
 
         $hasBlockedView = File::exists(resource_path('views/errors/blocked.blade.php'));
-        $syncBlocked = (bool) $this->option('sync-views') || $force;
+        $syncBlocked = (bool) $this->option('sync-views');
 
         if ($hasBlockedView || $syncBlocked) {
             if ($hasBlockedView) {
@@ -348,7 +348,7 @@ class PasaxUpgradeCommand extends Command
 
         // 5. Cleanup Obsolete Legacy Files
         $this->comment('5/6. Membersihkan berkas dan direktori usang dari versi lama...');
-        $this->cleanupObsoleteFiles($force);
+        $this->cleanupObsoleteFiles($force, (bool) $this->option('sync-views'));
         $this->newLine();
 
         // 6. Clear Caches & Refresh
@@ -1368,7 +1368,7 @@ MARKDOWN;
      * Bersihkan berkas dan direktori usang dari versi paket terdahulu
      * yang tidak lagi digunakan agar project host tetap bersih dan mutakhir.
      */
-    protected function cleanupObsoleteFiles(bool $force = false): void
+    protected function cleanupObsoleteFiles(bool $force = false, bool $syncViews = false): void
     {
         if (! $force) {
             return;
@@ -1423,10 +1423,11 @@ MARKDOWN;
             }
         }
 
-        // Bersihkan tampilan di views/pages/pasax yang tidak lagi digunakan versi baru paket
+        // Hapus tampilan host yang tidak ada di stub hanya saat --sync-views,
+        // agar upgrade default tidak membuang berkas kustom di views/pages/pasax.
         $stubViewsDir = __DIR__.'/../../../stubs/blade/pages/pasax';
         $hostViewsDir = resource_path('views/pages/pasax');
-        if (File::isDirectory($stubViewsDir) && File::isDirectory($hostViewsDir)) {
+        if ($syncViews && File::isDirectory($stubViewsDir) && File::isDirectory($hostViewsDir)) {
             $stubFiles = array_map('basename', File::files($stubViewsDir));
             foreach (File::files($hostViewsDir) as $hostFile) {
                 $base = $hostFile->getFilename();

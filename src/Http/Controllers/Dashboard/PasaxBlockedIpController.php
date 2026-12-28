@@ -128,7 +128,7 @@ class PasaxBlockedIpController extends Controller
     {
         $filters = $report->normalizeFilters($request->query());
         $built = $report->build($filters);
-        $page = max(1, (int) $request->query('page', 1));
+        $page = max(1, (int) $request->query('page', '1'));
         $perPage = (int) $built['filters']['per_page'];
         $slice = array_slice($built['groups'], ($page - 1) * $perPage, $perPage);
         $slice = $report->attachTimelines(

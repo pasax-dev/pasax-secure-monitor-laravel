@@ -2,6 +2,13 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.8] - 2026-12-29
+
+### Fixed
+
+- Menyelaraskan analisis statis dan gaya kode rilis rekap blokir agar pemeriksaan CI lulus tanpa mengubah perilaku dashboard.
+- `pasax:upgrade --force` tidak lagi menimpa rute dan view dashboard yang sudah terpublish. Kustomisasi host tetap utuh; view baru disalin bila belum ada, dan penimpaan hanya berjalan dengan `--sync-views` atau `--sync-routes`.
+
 ## [3.0.7] - 2026-12-29
 
 ### Added

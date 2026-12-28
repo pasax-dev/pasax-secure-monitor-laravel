@@ -314,7 +314,7 @@ test('upgrade preserves customized blocked view unless sync-views is given', fun
     }
 });
 
-test('upgrade with force updates views, routes and cleans obsolete files', function () use (&$edgeDir) {
+test('upgrade with force cleans obsolete files and keeps customized views', function () use (&$edgeDir) {
     $this->app->setBasePath($edgeDir);
 
     File::put($edgeDir.'/routes/security.php', '<?php // KUSTOM RUTE LAMA
@@ -331,6 +331,7 @@ return [
 ");
     File::makeDirectory($edgeDir.'/resources/views/pages/pasax', 0755, true, true);
     File::put($edgeDir.'/resources/views/pages/pasax/overview.blade.php', 'kustom lama');
+    File::put($edgeDir.'/resources/views/pages/pasax/host-extra.blade.php', 'halaman kustom host');
 
     $this->artisan('pasax:upgrade', [
         '--force' => true,
@@ -342,6 +343,17 @@ return [
     expect(File::exists($edgeDir.'/routes/security.php'))->toBeFalse()
         ->and(File::exists($edgeDir.'/config/security.php'))->toBeFalse();
 
-    // Views updated
+    // Custom published views stay intact without --sync-views
+    expect(File::get($edgeDir.'/resources/views/pages/pasax/overview.blade.php'))->toBe('kustom lama')
+        ->and(File::get($edgeDir.'/resources/views/pages/pasax/host-extra.blade.php'))->toBe('halaman kustom host')
+        ->and(File::exists($edgeDir.'/resources/views/pages/pasax/blocked-ip-report.blade.php'))->toBeTrue();
+
+    $this->artisan('pasax:upgrade', [
+        '--force' => true,
+        '--sync-views' => true,
+        '--no-composer' => true,
+        '--no-migrate' => true,
+    ])->assertSuccessful();
+
     expect(File::get($edgeDir.'/resources/views/pages/pasax/overview.blade.php'))->not->toBe('kustom lama');
 });

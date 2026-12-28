@@ -33,7 +33,7 @@ class PasaxService
     /**
      * Versi paket Pasax (Bulwark).
      */
-    public const VERSION = '3.0.7';
+    public const VERSION = '3.0.8';
 
     /**
      * Rentang waktu yang didukung grafik tren serangan.

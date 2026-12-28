@@ -34,7 +34,7 @@ php artisan pasax:upgrade --force --no-composer
 2. **Pembaruan Dependensi Composer**: Menjalankan `composer update pasax/secure-monitor` untuk mengunduh kode paket terkini.
 3. **Deteksi & Migrasi Database Baru**: Mendeteksi jika terdapat migrasi database tabel `pasax_*` baru yang belum diterapkan, lalu mengeksekusi `php artisan migrate --force` secara aman.
 4. **Pembaruan Konfigurasi (`config/pasax.php`)**: Otomatis menyisipkan opsi konfigurasi baru yang belum ada (seperti socket daemon `sentinel`, visualizer `threat_map`, dan rotasi URL dashboard) tanpa menimpa konfigurasi kustom yang telah diubah pengguna.
-5. **Sinkronisasi Tampilan Blade & Rute**: Memperbarui berkas tampilan dashboard (`resources/views/pages/pasax`) dan rute (`routes/pasax.php`) ke versi terbaru secara otomatis.
+5. **Sinkronisasi Tampilan Blade & Rute**: Menyisipkan rute baru yang belum ada dan menyalin view dashboard yang belum terpublish. Berkas kustom di `routes/pasax.php` dan `resources/views/pages/pasax` tidak ditimpa, kecuali memakai `--sync-routes` atau `--sync-views`.
 6. **Pembersihan Berkas Usang**: Otomatis mendeteksi dan menghapus berkas warisan lama era `security.*` yang sudah usang (`routes/security.php`, `config/security.php`, direktori dokumentasi lama `web-docs/`, skrip usang, dll.).
 7. **Pembersihan Arsip Cadangan**: Memangkas berkas cadangan lama (`*.backup-*`) dengan mempertahankan hanya 2 arsip terbaru agar direktori proyek tetap bersih.
 8. **Penyegaran Cache Framework**: Mengeksekusi `php artisan optimize:clear` agar konfigurasi, rute, dan tampilan Blade baru langsung aktif.
@@ -74,7 +74,7 @@ php artisan pasax:upgrade --sync-views
 
 - Rute rekap blokir disisipkan ke `routes/pasax.php` tanpa menimpa kustomisasi.
 - View dashboard yang belum ada, seperti `blocked-ip-report.blade.php`, disalin otomatis.
-- View yang sudah Anda ubah tidak ditimpa, kecuali memakai `--sync-views` atau `--force`.
+- View dan rute yang sudah Anda ubah tidak ditimpa, termasuk saat menjalankan `pasax:upgrade --force`. Penimpaan hanya terjadi dengan `--sync-views` atau `--sync-routes`.
 - Jika view baru belum tersalin, paket tetap merender dari stub internal sehingga dashboard lama tidak pecah.
 
 Untuk menampilkan tombol rekap di halaman daftar blokir yang sudah terpublish:

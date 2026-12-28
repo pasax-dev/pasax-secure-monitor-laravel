@@ -151,7 +151,7 @@ test('blocked ip report page renders grouped analysis and export actions', funct
 
     $html = $response->render();
 
-    expect($response->getName())->toBe('pages.pasax.blocked-ip-report')
+    expect($html)->toContain('Rekap blokir per IP')
         ->and($html)->toContain('203.0.113.10')
         ->and($html)->toContain('198.51.100.77')
         ->and($html)->toContain('/laporan/harian')
@@ -250,6 +250,7 @@ PHP);
 
     try {
         $this->artisan('pasax:upgrade', [
+            '--force' => true,
             '--no-composer' => true,
             '--no-migrate' => true,
         ])->assertSuccessful();
@@ -258,7 +259,7 @@ PHP);
         expect($updated)->toContain('KUSTOM HOST LAMA')
             ->and($updated)->toContain("name('blocked-ips.report')")
             ->and($updated)->toContain("name('blocked-ips.report.export')")
-            ->and($updated)->toContain("blocked-ips/{id}");
+            ->and($updated)->toContain('blocked-ips/{id}');
     } finally {
         if ($original !== null) {
             File::put($routeFile, $original);
@@ -284,6 +285,7 @@ test('upgrade copies missing report view and keeps customized blocked-ips page',
     }
 
     $this->artisan('pasax:upgrade', [
+        '--force' => true,
         '--no-composer' => true,
         '--no-migrate' => true,
     ])->assertSuccessful();

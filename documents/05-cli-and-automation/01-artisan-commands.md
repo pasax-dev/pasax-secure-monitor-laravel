@@ -172,7 +172,7 @@ php artisan pasax:purge-injected-data [options]
 
 ## 7. `pasax:upgrade` (Alias: `pasax:upgrae`)
 
-Memperbarui paket ke versi terbaru secara menyeluruh. Opsi `--force` menjalankan seluruh proses secara otomatis tanpa perlu menambahkan parameter `--sync-views` lagi.
+Memperbarui paket ke versi terbaru secara menyeluruh. Opsi `--force` menjalankan proses upgrade tanpa prompt, tanpa menimpa rute atau view yang sudah dikustomisasi. Gunakan `--sync-views` atau `--sync-routes` hanya jika Anda memang ingin menimpa berkas terpublish.
 
 ```bash
 # Upgrade otomatis penuh (disarankan):

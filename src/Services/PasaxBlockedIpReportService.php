@@ -217,7 +217,7 @@ class PasaxBlockedIpReportService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return Collection<int, PasaxBlockedIp>
+     * @return Collection<int, mixed>
      */
     protected function loadBlocks(array $filters): Collection
     {
@@ -234,9 +234,14 @@ class PasaxBlockedIpReportService
         }
 
         if ($filters['status'] === 'active') {
-            $query->active();
+            $query->where('is_active', true)
+                ->where(function ($q): void {
+                    $q->whereNull('expires_at')
+                        ->orWhere('expires_at', '>', now());
+                });
         } elseif ($filters['status'] === 'expired') {
-            $query->expired();
+            $query->whereNotNull('expires_at')
+                ->where('expires_at', '<=', now());
         } elseif ($filters['status'] === 'permanent') {
             $query->whereNull('expires_at')->where('is_active', true);
         }
@@ -373,7 +378,7 @@ class PasaxBlockedIpReportService
     /**
      * @param  list<string>  $ips
      * @param  array<string, array<string, mixed>>  $groups
-     * @return array<string, list<PasaxLog>>
+     * @return array<string, list<mixed>>
      */
     protected function logsForIps(array $ips, array $groups, int $lookbackHours): array
     {
