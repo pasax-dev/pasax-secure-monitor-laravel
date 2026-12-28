@@ -5,16 +5,22 @@ namespace Pasax\SecureMonitor\Http\Controllers\Dashboard;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Pasax\SecureMonitor\Models\PasaxBlockedIp;
 use Pasax\SecureMonitor\Models\PasaxIpUnblockRequest;
 use Pasax\SecureMonitor\Models\PasaxLog;
+use Pasax\SecureMonitor\Services\PasaxBlockedIpReportService;
 use Pasax\SecureMonitor\Services\PasaxSentinelBridge;
 use Pasax\SecureMonitor\Services\PasaxService;
 use Pasax\SecureMonitor\Services\PasaxUserLoginService;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
+use ZipArchive;
 
 /**
  * Blocked IP management page for the Blade monitoring dashboard.
@@ -108,8 +114,115 @@ class PasaxBlockedIpController extends Controller
                 'destroy' => route('pasax.dashboard.blocked-ips.destroy', [
                     'id' => '__ID__',
                 ]),
+                'report' => Route::has('pasax.dashboard.blocked-ips.report')
+                    ? route('pasax.dashboard.blocked-ips.report')
+                    : null,
+                'reportExport' => Route::has('pasax.dashboard.blocked-ips.report.export')
+                    ? route('pasax.dashboard.blocked-ips.report.export')
+                    : null,
             ],
         ]);
+    }
+
+    public function report(Request $request, PasaxBlockedIpReportService $report): View
+    {
+        $filters = $report->normalizeFilters($request->query());
+        $built = $report->build($filters);
+        $page = max(1, (int) $request->query('page', 1));
+        $perPage = (int) $built['filters']['per_page'];
+        $slice = array_slice($built['groups'], ($page - 1) * $perPage, $perPage);
+        $slice = $report->attachTimelines(
+            $slice,
+            (int) $built['filters']['lookback_hours'],
+        );
+
+        foreach ($slice as $index => $group) {
+            try {
+                $slice[$index]['location'] = app(PasaxUserLoginService::class)
+                    ->resolveLocation((string) $group['ip_address']);
+            } catch (Throwable) {
+                $slice[$index]['location'] = null;
+            }
+        }
+
+        $groups = new LengthAwarePaginator(
+            $slice,
+            count($built['groups']),
+            $perPage,
+            $page,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ],
+        );
+
+        return $this->dashboardResponse('pages.pasax.blocked-ip-report', [
+            'groups' => $groups,
+            'stats' => $built['stats'],
+            'filters' => $built['filters'],
+            'truncated' => $built['truncated'],
+            'urls' => [
+                'index' => route('pasax.dashboard.blocked-ips'),
+                'report' => route('pasax.dashboard.blocked-ips.report'),
+                'export' => route('pasax.dashboard.blocked-ips.report.export'),
+                'show' => route('pasax.dashboard.blocked-ips.show', [
+                    'id' => '__ID__',
+                ]),
+                'logShow' => Route::has('pasax.dashboard.logs.show')
+                    ? route('pasax.dashboard.logs.show', ['id' => '__ID__'])
+                    : null,
+            ],
+        ]);
+    }
+
+    public function exportReport(
+        Request $request,
+        PasaxBlockedIpReportService $report,
+    ): BinaryFileResponse|Response {
+        $filters = $report->normalizeFilters($request->query());
+        $dataset = (string) $request->query('dataset', 'zip');
+        if (! in_array($dataset, ['zip', 'summary', 'timeline', 'blocks'], true)) {
+            $dataset = 'zip';
+        }
+
+        $stamp = now()->format('Ymd-His');
+
+        if ($dataset !== 'zip' || ! class_exists(ZipArchive::class)) {
+            $csvDataset = $dataset === 'zip' ? 'timeline' : $dataset;
+            $csv = $report->writeCsv($filters, $csvDataset);
+            $filename = "PASAX_Blocked_IP_Report_{$csvDataset}_{$stamp}.csv";
+
+            return response($csv, 200, [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        $path = tempnam(sys_get_temp_dir(), 'pasax-bip-');
+        if ($path === false) {
+            abort(500, 'Unable to create export file.');
+        }
+        $zipPath = $path.'.zip';
+        @unlink($path);
+
+        if (! $report->writeZip($filters, $zipPath)) {
+            @unlink($zipPath);
+            $csv = $report->writeCsv($filters, 'timeline');
+
+            return response($csv, 200, [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="PASAX_Blocked_IP_Report_timeline_'.$stamp.'.csv"',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        return response()
+            ->download($zipPath, "PASAX_Blocked_IP_Report_{$stamp}.zip", [
+                'Content-Type' => 'application/zip',
+                'X-Content-Type-Options' => 'nosniff',
+            ])
+            ->deleteFileAfterSend(true);
     }
 
     public function show(int|string $id): View

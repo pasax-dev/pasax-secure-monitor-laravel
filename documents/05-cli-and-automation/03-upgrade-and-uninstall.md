@@ -68,7 +68,22 @@ php artisan pasax:upgrade --sync-views
 
 ---
 
-## 3. Verifikasi Setelah Upgrade
+## 3. Upgrade dari versi lama (3.0.x)
+
+`php artisan pasax:upgrade` aman untuk instalasi lama:
+
+- Rute rekap blokir disisipkan ke `routes/pasax.php` tanpa menimpa kustomisasi.
+- View dashboard yang belum ada, seperti `blocked-ip-report.blade.php`, disalin otomatis.
+- View yang sudah Anda ubah tidak ditimpa, kecuali memakai `--sync-views` atau `--force`.
+- Jika view baru belum tersalin, paket tetap merender dari stub internal sehingga dashboard lama tidak pecah.
+
+Untuk menampilkan tombol rekap di halaman daftar blokir yang sudah terpublish:
+
+```bash
+php artisan pasax:upgrade --sync-views
+```
+
+## 4. Verifikasi Setelah Upgrade
 
 Setelah proses upgrade selesai, pastikan integrasi berjalan sempurna:
 
@@ -85,7 +100,7 @@ curl -I 'https://domain-anda.test/?q=%7B%7B7*7%7D%7D'
 
 ---
 
-## 4. Panduan Deployment VPS & CI/CD (Migrasi, Seeder, dan Zero Double Data)
+## 5. Panduan Deployment VPS & CI/CD (Migrasi, Seeder, dan Zero Double Data)
 
 Saat melakukan deployment pertama kali ke VPS, server baru, atau setelah melakukan `git pull` dalam alur rilis produksi/CI/CD, Anda tidak perlu menjalankan serangkaian perintah migrasi, seeder, dan clear cache secara manual satu per satu. Pasax menyediakan perintah deployment tunggal yang dirancang khusus:
 

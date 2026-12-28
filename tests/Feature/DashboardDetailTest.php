@@ -152,6 +152,7 @@ test('internal dashboard route file exposes the detail routes', function () {
 
     expect($blade)->toContain('logs.show')
         ->and($blade)->toContain('blocked-ips.show')
+        ->and($blade)->toContain('blocked-ips.report')
         ->and($blade)->toContain('tickets.show');
 });
 
@@ -176,7 +177,7 @@ test('blade layout ships the dark mode toggle and detail styles', function () {
 });
 
 test('blade detail pages exist for logs, blocks, and tickets', function () {
-    foreach (['log-detail.blade.php', 'blocked-ip-detail.blade.php', 'ticket-detail.blade.php'] as $page) {
+    foreach (['log-detail.blade.php', 'blocked-ip-detail.blade.php', 'blocked-ip-report.blade.php', 'ticket-detail.blade.php'] as $page) {
         expect(File::exists(__DIR__.'/../../stubs/blade/pages/pasax/'.$page))->toBeTrue();
     }
 

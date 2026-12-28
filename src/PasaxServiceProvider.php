@@ -31,6 +31,7 @@ use Pasax\SecureMonitor\Console\Commands\PasaxUninstallCommand;
 use Pasax\SecureMonitor\Console\Commands\PasaxUpgradeCommand;
 use Pasax\SecureMonitor\Http\Controllers\Api\PasaxServerSecurityApiController;
 use Pasax\SecureMonitor\Http\Controllers\Dashboard\PasaxAuthController;
+use Pasax\SecureMonitor\Http\Controllers\Dashboard\PasaxBlockedIpController;
 use Pasax\SecureMonitor\Http\Controllers\Dashboard\PasaxServerController;
 use Pasax\SecureMonitor\Http\Middleware\PasaxBlockIpAddress;
 use Pasax\SecureMonitor\Http\Middleware\PasaxDashboardAuthenticate;
@@ -168,6 +169,7 @@ class PasaxServiceProvider extends ServiceProvider
         $this->registerCommands();
         $this->registerListeners();
         $this->registerRoutes();
+        $this->registerDashboardViewFallback();
         $this->registerDashboardRoutes();
         $this->registerDashboardUrlDefaults();
         $this->registerSchedule();
@@ -393,6 +395,26 @@ class PasaxServiceProvider extends ServiceProvider
     }
 
     /**
+     * Pakai stub Blade paket sebagai cadangan bila host sudah memasang
+     * dashboard tetapi belum menyalin view baru setelah upgrade.
+     * View terpublish di resources/views tetap menang karena path aplikasi
+     * dicari lebih dulu.
+     */
+    protected function registerDashboardViewFallback(): void
+    {
+        if (! config('pasax.dashboard.enabled', false)) {
+            return;
+        }
+
+        $stubViews = __DIR__.'/../stubs/blade';
+        if (! is_dir($stubViews)) {
+            return;
+        }
+
+        $this->app->make('view')->addLocation($stubViews);
+    }
+
+    /**
      * Register the Blade monitoring dashboard (the only dashboard driver).
      *
      * The dashboard is only wired up when it has been explicitly enabled via
@@ -466,7 +488,7 @@ class PasaxServiceProvider extends ServiceProvider
     }
 
     /**
-     * Pastikan rute esensial dashboard baru (lokasi server, backup SQLite, login pemilik)
+     * Pastikan rute esensial dashboard baru (lokasi server, backup SQLite, login pemilik, rekap blokir)
      * tetap terdaftar meskipun host menggunakan berkas routes/pasax.php dari versi lama.
      */
     protected function ensureEssentialDashboardRoutes(): void
@@ -474,8 +496,18 @@ class PasaxServiceProvider extends ServiceProvider
         $hasLocation = Route::has('pasax.dashboard.server.location');
         $hasBackup = Route::has('pasax.dashboard.server.backup');
         $hasOwnerLogin = Route::has('pasax.dashboard.login.owner');
+        $hasBlockedReport = Route::has('pasax.dashboard.blocked-ips.report');
+        $hasBlockedReportExport = Route::has(
+            'pasax.dashboard.blocked-ips.report.export',
+        );
 
-        if ($hasLocation && $hasBackup && $hasOwnerLogin) {
+        if (
+            $hasLocation &&
+            $hasBackup &&
+            $hasOwnerLogin &&
+            $hasBlockedReport &&
+            $hasBlockedReportExport
+        ) {
             return;
         }
 
@@ -495,7 +527,12 @@ class PasaxServiceProvider extends ServiceProvider
                 });
         }
 
-        if ($hasLocation && $hasBackup) {
+        if (
+            $hasLocation &&
+            $hasBackup &&
+            $hasBlockedReport &&
+            $hasBlockedReportExport
+        ) {
             return;
         }
 
@@ -526,7 +563,26 @@ class PasaxServiceProvider extends ServiceProvider
         );
         $rotating = (bool) config('pasax.dashboard.rotating', false);
 
-        $registerRoutes = function () use ($hasLocation, $hasBackup) {
+        $registerRoutes = function () use (
+            $hasLocation,
+            $hasBackup,
+            $hasBlockedReport,
+            $hasBlockedReportExport,
+        ) {
+            if (! $hasBlockedReport) {
+                Route::get('blocked-ips/report', [
+                    PasaxBlockedIpController::class,
+                    'report',
+                ])->name('blocked-ips.report');
+            }
+
+            if (! $hasBlockedReportExport) {
+                Route::get('blocked-ips/report/export', [
+                    PasaxBlockedIpController::class,
+                    'exportReport',
+                ])->name('blocked-ips.report.export');
+            }
+
             if (! $hasLocation) {
                 Route::post('server', [
                     PasaxServerController::class,

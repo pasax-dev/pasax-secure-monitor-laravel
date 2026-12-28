@@ -90,6 +90,8 @@ $registerPasaxDashboard = function () {
     Route::delete('logs', [PasaxLogController::class, 'clear'])->name('logs.clear');
     Route::delete('logs/{id}', [PasaxLogController::class, 'destroy'])->whereNumber('id')->name('logs.destroy');
     Route::get('blocked-ips', [PasaxBlockedIpController::class, 'index'])->name('blocked-ips');
+    Route::get('blocked-ips/report', [PasaxBlockedIpController::class, 'report'])->name('blocked-ips.report');
+    Route::get('blocked-ips/report/export', [PasaxBlockedIpController::class, 'exportReport'])->name('blocked-ips.report.export');
     Route::get('blocked-ips/{id}', [PasaxBlockedIpController::class, 'show'])->whereNumber('id')->name('blocked-ips.show');
     Route::post('blocked-ips', [PasaxBlockedIpController::class, 'store'])->name('blocked-ips.store');
     Route::patch('blocked-ips/{id}/toggle', [PasaxBlockedIpController::class, 'toggle'])->whereNumber('id')->name('blocked-ips.toggle');

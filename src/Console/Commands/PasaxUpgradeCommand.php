@@ -307,6 +307,11 @@ class PasaxUpgradeCommand extends Command
                 resource_path('views/pages/pasax/server.blade.php'),
                 'serverLocationForm',
             );
+            $this->publishMissingDashboardViews();
+            $this->warnIfViewsOutdated(
+                resource_path('views/pages/pasax/blocked-ips.blade.php'),
+                'blocked-ips.report',
+            );
         }
 
         $hasBlockedView = File::exists(resource_path('views/errors/blocked.blade.php'));
@@ -437,9 +442,25 @@ class PasaxUpgradeCommand extends Command
                 }
             }
 
+            if (! str_contains($content, 'blocked-ips.report')) {
+                $reportRoutes = "    Route::get('blocked-ips/report', [PasaxBlockedIpController::class, 'report'])->name('blocked-ips.report');\n    Route::get('blocked-ips/report/export', [PasaxBlockedIpController::class, 'exportReport'])->name('blocked-ips.report.export');";
+                $pattern = "/^[ \t]*Route::get\(\s*['\"]blocked-ips['\"]\s*,.*?->name\(\s*['\"]blocked-ips['\"]\s*\)\s*;/m";
+
+                if (preg_match($pattern, $content, $match, PREG_OFFSET_CAPTURE) === 1) {
+                    $anchor = $match[0][0];
+                    $content = substr_replace(
+                        $content,
+                        $anchor."\n".$reportRoutes,
+                        (int) $match[0][1],
+                        strlen($anchor),
+                    );
+                    $changed = true;
+                }
+            }
+
             if ($changed) {
                 File::put($webRoutePath, $content);
-                $this->info('  ✓ Rute terbaru (location/backup/owner) berhasil disematkan ke routes/pasax.php.');
+                $this->info('  ✓ Rute terbaru (location/backup/owner/rekap blokir) berhasil disematkan ke routes/pasax.php.');
             }
         }
 
@@ -1015,6 +1036,38 @@ PHP;
         }
 
         return [];
+    }
+
+    /**
+     * Salin hanya view dashboard yang belum ada di host. Berkas kustom yang
+     * sudah terpublish tidak ditimpa, sehingga upgrade dari versi lama aman.
+     */
+    protected function publishMissingDashboardViews(): void
+    {
+        $stubViews = __DIR__.'/../../../stubs/blade/pages/pasax';
+        $hostViews = resource_path('views/pages/pasax');
+
+        if (! File::isDirectory($stubViews) || ! File::isDirectory($hostViews)) {
+            return;
+        }
+
+        $copied = 0;
+        foreach (File::allFiles($stubViews) as $file) {
+            $target = $hostViews.DIRECTORY_SEPARATOR.$file->getRelativePathname();
+            if (File::exists($target)) {
+                continue;
+            }
+
+            File::ensureDirectoryExists(dirname($target));
+            File::copy($file->getPathname(), $target);
+            $copied++;
+        }
+
+        if ($copied > 0) {
+            $this->info(
+                "  ✓ {$copied} tampilan dashboard baru disalin tanpa menimpa kustomisasi host.",
+            );
+        }
     }
 
     /**

@@ -19,6 +19,24 @@
     @csrf
     <input type="hidden" name="auto_block_duration" id="auto_block_duration" value="{{ $s['auto_block_duration'] ?? 24 }}">
 
+    <div class="sec-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+                <h3 class="sec-card-title" style="font-size: 17px;">{{ __('Peta Ancaman (Threat Map)') }}</h3>
+                <p class="sec-card-desc" style="margin: 6px 0 0 0;">{{ __('Opsional. Saat dinonaktifkan, menu dan halaman peta ancaman tidak ditampilkan atau dapat dibuka. Bawaan: nonaktif.') }}</p>
+            </div>
+            @php($threatMapOn = ! empty($s['threat_map_enabled']))
+            <label class="sec-switch-wrap">
+                <span class="sec-switch">
+                    <input type="hidden" name="threat_map_enabled" value="0">
+                    <input type="checkbox" name="threat_map_enabled" id="threat_map_switch" value="1" @checked($threatMapOn)>
+                    <span class="sec-switch-track"></span>
+                </span>
+                <span class="sec-switch-label {{ $threatMapOn ? '' : 'off' }}">{{ $threatMapOn ? __('Threat Map Aktif') : __('Threat Map Nonaktif') }}</span>
+            </label>
+        </div>
+    </div>
+
 <div class="sec-card">
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
         <div>

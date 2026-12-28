@@ -6,6 +6,21 @@
 @php
     $DV = \Pasax\SecureMonitor\Support\DashboardView::class;
 @endphp
+@if (\Illuminate\Support\Facades\Route::has('pasax.dashboard.blocked-ips.report'))
+<div class="sec-card" style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center;">
+    <div>
+        <h2 class="sec-card-title" style="margin-bottom: 6px;">{{ __('Rekap analisis per IP') }}</h2>
+        <p style="margin: 0; color: var(--sec-text-muted); font-size: 13px;">{{ __('Kelompokkan seluruh sanksi per alamat IP, lihat request sampai diblokir, lalu ekspor untuk meninjau kemungkinan pemblokiran yang sebenarnya wajar.') }}</p>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{{ route('pasax.dashboard.blocked-ips.report') }}" class="sec-btn sec-btn-primary">{{ __('Buka rekap') }}</a>
+        @if (\Illuminate\Support\Facades\Route::has('pasax.dashboard.blocked-ips.report.export'))
+            <a href="{{ route('pasax.dashboard.blocked-ips.report.export') }}" class="sec-btn sec-btn-secondary">{{ __('Export ZIP') }}</a>
+        @endif
+    </div>
+</div>
+@endif
+
 <div class="sec-grid-4">
     <div class="sec-stat-card">
         <div class="sec-stat-label">{{ __('Total blocks') }}</div>

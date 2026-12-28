@@ -13,7 +13,9 @@
             $pageKey = 'logs';
         } elseif (str_contains($currentRouteName, 'threat-map') || str_contains($path, 'threat-map')) {
             $pageKey = 'threat-map';
-        } elseif (str_contains($currentRouteName, 'blocked-ips.show') || (str_contains($path, 'blocked-ips/') && !str_contains($path, 'toggle'))) {
+        } elseif (str_contains($currentRouteName, 'blocked-ips.report') || str_contains($path, 'blocked-ips/report')) {
+            $pageKey = 'blocked-ip-report';
+        } elseif (str_contains($currentRouteName, 'blocked-ips.show') || (str_contains($path, 'blocked-ips/') && !str_contains($path, 'toggle') && !str_contains($path, 'blocked-ips/report'))) {
             $pageKey = 'blocked-ip-detail';
         } elseif (str_contains($currentRouteName, 'blocked-ips') || str_ends_with($path, 'blocked-ips') || str_contains($path, '/blocked-ips')) {
             $pageKey = 'blocked-ips';
@@ -224,6 +226,7 @@
                     ['title' => 'Toggle Active / Inactive Status', 'desc' => 'Temporarily suspend or resume quarantine enforcement for testing or false-positive troubleshooting without deleting historical incident logs.'],
                     ['title' => 'Permanent Record Deletion (Trash 🗑️)', 'desc' => 'Click the trash icon to permanently remove a block record from database and fully restore visitor access.'],
                     ['title' => 'Deep Forensic Intelligence (Detail)', 'desc' => 'Click "Detail" on any entry to open the complete timeline of pre-block attacks, post-block dropped probes, and unblock appeal tickets.'],
+                    ['title' => 'Per-IP Analysis Recap', 'desc' => 'Open the recap that groups every sanction by IP address, shows requests until the block, flags likely false positives, and exports ZIP/CSV for analysis.'],
                 ],
                 'id' => [
                     ['title' => 'Tambah Blokir Manual', 'desc' => 'Masukkan alamat IPv4/IPv6, atur durasi dalam jam (isi 0 untuk permanen), tulis alasan administratif, dan klik tombol "Blokir IP" dengan konfirmasi dialog.'],
@@ -232,11 +235,59 @@
                     ['title' => 'Ubah Status Aktif / Nonaktif', 'desc' => 'Tangguhkan sementara atau aktifkan kembali pemblokiran tanpa menghapus rekam jejak riwayat insiden, sangat berguna saat pengujian false-positive.'],
                     ['title' => 'Hapus Catatan Permanen (Tong Sampah 🗑️)', 'desc' => 'Klik ikon tong sampah untuk menghapus permanen catatan blokir dari database dan memulihkan akses pengguna sepenuhnya.'],
                     ['title' => 'Buka Intelijen Forensik (Detail)', 'desc' => 'Klik tombol "Detail" pada baris tabel untuk meninjau urutan serangan pemicu blokir, hit lanjutan yang ditolak, dan tiket banding.'],
+                    ['title' => 'Rekap Analisis per IP', 'desc' => 'Buka rekap yang mengelompokkan seluruh sanksi per alamat IP, menampilkan request sampai diblokir, menandai kandidat false-positive, dan mengekspor ZIP/CSV untuk dianalisis.'],
                 ],
             ],
             'tips' => [
                 'en' => 'When investigating a suspected false-positive, use "Disable" instead of deleting immediately. If the user is on an office or public WiFi network, quarantine their Device ID instead of the public IP address in Settings.',
                 'id' => 'Saat menangani dugaan false-positive, gunakan tombol "Nonaktifkan" terlebih dahulu daripada langsung menghapus. Jika pengguna berada di jaringan WiFi bersama, gunakan lingkup isolasi Perangkat (Device) agar IP publik kantor tidak terblokir.',
+            ],
+        ],
+        'blocked-ip-report' => [
+            'icon' => '📑',
+            'title' => [
+                'en' => 'Blocked IP Recap Grouped by Address',
+                'id' => 'Rekap IP Terblokir Dikelompokkan per Alamat',
+            ],
+            'badge' => [
+                'en' => 'Pre-Block Activity Timeline & Export',
+                'id' => 'Linimasa Aktivitas Sebelum Blokir & Ekspor',
+            ],
+            'purpose' => [
+                'en' => 'Analysis ledger that collapses every quarantine record into one row per IP, reconstructs the requests that happened until the sanction, and exports the evidence so operators can separate real attacks from activity that was actually reasonable.',
+                'id' => 'Buku analisis yang merangkum seluruh catatan karantina menjadi satu baris per IP, menyusun ulang request yang terjadi sampai sanksi dijatuhkan, dan mengekspor buktinya agar operator dapat memisahkan serangan sungguhan dari aktivitas yang sebenarnya wajar.',
+            ],
+            'features' => [
+                'en' => [
+                    ['title' => 'One Row per IP', 'desc' => 'Multiple device or repeat blocks for the same address are merged, with counts for active, permanent, and total sanctions.'],
+                    ['title' => 'Review Labels', 'desc' => 'Each IP is labeled Perlu ditinjau, Kemungkinan serangan, Campuran, or Tanpa jejak log based on rules and threat levels before the block. Labels help analysis; they do not unblock anyone.'],
+                    ['title' => 'Pre-Block Timeline', 'desc' => 'Shows method, path, rule, evidence, and user-agent for requests inside the lookback window until the IP was blocked.'],
+                    ['title' => 'Export Pack', 'desc' => 'Download a ZIP with notes, per-IP summary, every block record, and the request timeline, or download each CSV separately for Excel.'],
+                ],
+                'id' => [
+                    ['title' => 'Satu Baris per IP', 'desc' => 'Beberapa sanksi perangkat atau blokir berulang pada alamat yang sama digabung, lengkap dengan jumlah sanksi aktif, permanen, dan total.'],
+                    ['title' => 'Label Tinjauan', 'desc' => 'Setiap IP diberi label Perlu ditinjau, Kemungkinan serangan, Campuran, atau Tanpa jejak log berdasarkan rule dan tingkat ancaman sebelum blokir. Label membantu analisis; tidak membuka blokir otomatis.'],
+                    ['title' => 'Linimasa Sebelum Blokir', 'desc' => 'Menampilkan method, path, rule, evidence, dan user-agent request di dalam jendela waktu sampai IP tersebut diblokir.'],
+                    ['title' => 'Paket Ekspor', 'desc' => 'Unduh ZIP berisi catatan, ringkasan per IP, seluruh catatan blokir, dan linimasa request, atau unduh setiap CSV terpisah untuk Excel.'],
+                ],
+            ],
+            'actions' => [
+                'en' => [
+                    ['title' => 'Filter the Recap', 'desc' => 'Narrow by search, block status, review label, date range, lookback hours, and sort order, then apply Filter.'],
+                    ['title' => 'Inspect One IP', 'desc' => 'Open the IP card to read every block record, frequent paths, evidence samples, and the chronological request list until the sanction.'],
+                    ['title' => 'Export for Offline Analysis', 'desc' => 'Use ZIP lengkap for the full pack, or download CSV ringkasan IP / linimasa / catatan blokir individually.'],
+                    ['title' => 'Open Original Block Detail', 'desc' => 'From an IP card, open Detail on a specific block record to use the existing forensic page and appeal tickets.'],
+                ],
+                'id' => [
+                    ['title' => 'Saring Rekap', 'desc' => 'Persempit berdasarkan pencarian, status blokir, label tinjauan, rentang tanggal, jendela jam log, dan urutan, lalu terapkan Filter.'],
+                    ['title' => 'Periksa Satu IP', 'desc' => 'Buka kartu IP untuk membaca setiap catatan blokir, path yang sering muncul, contoh evidence, dan daftar request kronologis sampai sanksi.'],
+                    ['title' => 'Ekspor untuk Analisis Luring', 'desc' => 'Gunakan ZIP lengkap untuk paket penuh, atau unduh CSV ringkasan IP / linimasa / catatan blokir secara terpisah.'],
+                    ['title' => 'Buka Detail Blokir Asal', 'desc' => 'Dari kartu IP, buka Detail pada catatan blokir tertentu untuk memakai halaman forensik dan tiket banding yang sudah ada.'],
+                ],
+            ],
+            'tips' => [
+                'en' => 'Start with the Perlu ditinjau filter. If the timeline only shows ordinary application paths and medium/low rules, disable the block first and inspect the WAF rule before deleting the record.',
+                'id' => 'Mulai dari filter Perlu ditinjau. Jika linimasa hanya menampilkan path aplikasi biasa dan rule low/medium, nonaktifkan blokir dulu dan periksa rule WAF sebelum menghapus catatan.',
             ],
         ],
         'blocked-ip-detail' => [

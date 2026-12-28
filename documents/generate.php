@@ -11,7 +11,7 @@
  *   php documents/generate.php
  */
 $base = __DIR__;
-$version = '3.0.2';
+$version = '3.0.7';
 
 $docs = [];
 

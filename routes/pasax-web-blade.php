@@ -116,6 +116,14 @@ $registerPasaxDashboard = function () {
     Route::get('blocked-ips', [PasaxBlockedIpController::class, 'index'])->name(
         'blocked-ips',
     );
+    Route::get('blocked-ips/report', [
+        PasaxBlockedIpController::class,
+        'report',
+    ])->name('blocked-ips.report');
+    Route::get('blocked-ips/report/export', [
+        PasaxBlockedIpController::class,
+        'exportReport',
+    ])->name('blocked-ips.report.export');
     Route::get('blocked-ips/{id}', [PasaxBlockedIpController::class, 'show'])
         ->whereNumber('id')
         ->name('blocked-ips.show');

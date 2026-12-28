@@ -2,6 +2,16 @@
 
 All notable changes to `pasax/secure-monitor` will be documented in this file.
 
+## [3.0.7] - 2026-12-29
+
+### Added
+
+- Rekap IP terblokir dikelompokkan per alamat, lengkap dengan linimasa request sampai sanksi dijatuhkan, label tinjauan false-positive, dan ekspor ZIP/CSV untuk analisis.
+
+### Fixed
+
+- Upgrade dari versi lama menyisipkan rute rekap ke `routes/pasax.php`, menyalin view dashboard yang belum ada tanpa menimpa kustomisasi, dan memakai stub paket bila view baru belum terpublish.
+
 ## [3.0.6] - 2026-12-27
 
 ### Changed

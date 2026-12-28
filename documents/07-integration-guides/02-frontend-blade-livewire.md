@@ -97,6 +97,7 @@ Perintah tersebut menyalin berkas berikut ke aplikasi Anda:
 | `resources/views/pages/pasax/log-detail.blade.php`  | Detail satu entri log: evidence, konteks request, dan log terkait. |
 | `resources/views/pages/pasax/blocked-ips.blade.php` | Data table karantina IP dengan filter tanggal, toggle status, dan buka blokir. |
 | `resources/views/pages/pasax/blocked-ip-detail.blade.php` | Detail satu blokir: alasan, log pemicu, dan tiket banding terkait. |
+| `resources/views/pages/pasax/blocked-ip-report.blade.php` | Rekap blokir per IP, linimasa request sampai diblokir, dan ekspor ZIP/CSV. |
 | `resources/views/pages/pasax/allowed-ips.blade.php` | Data table daftar IP yang diizinkan (allowlist) dengan filter tanggal dan per-page. |
 | `resources/views/pages/pasax/server.blade.php`      | Audit integritas, pemindai webshell, baseline SHA-256, dan status sistem. |
 | `resources/views/pages/pasax/sessions.blade.php`    | Data table sesi pengguna aktif, riwayat login, dan IP terpercaya. |
